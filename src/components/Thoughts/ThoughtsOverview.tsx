@@ -16,6 +16,15 @@ import { audioEngine } from '@/utils/audioEngine'
 import ModalShell from '@/components/ui/Modal'
 import { OverviewRichContent } from '@/components/ui/OverviewRichContent'
 import { useRevealStagger } from '@/hooks/useReveal'
+import { useLearningActivityStore } from '@/store/useLearningActivityStore'
+import { useLearningPathStore } from '@/store/useLearningPathStore'
+import { useFavoritesStore } from '@/store/useFavoritesStore'
+import DetailNavButtons from '@/components/ui/DetailNavButtons'
+import TTSButton from '@/components/ui/TTSButton'
+import CrossSectorRecommendationCard from '@/components/CrossSectorRecommendationCard'
+import RelatedChip from '@/components/ui/RelatedChip'
+import { lookupSectorByItemId } from '@/utils/lookupSectorByItemId'
+import { useJumpToItem } from '@/hooks/useJumpToItem'
 
 interface Props {
   isActive: boolean
@@ -45,6 +54,16 @@ export default function ThoughtsOverview({ isActive, onClose }: Props) {
   const [regionFilter, setRegionFilter] = useState<ThinkerRegion | 'all'>('all')
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+
+  // 接收来自全局搜索的 pending item
+  useEffect(() => {
+    if (!isActive) return
+    const pending = sessionStorage.getItem('pendingSelectItemId')
+    if (pending && THINKERS.some(t => t.id === pending)) {
+      setSelectedId(pending)
+      sessionStorage.removeItem('pendingSelectItemId')
+    }
+  }, [isActive])
 
   const filtered = useMemo(() => {
     return THINKERS.filter(t => {
@@ -117,13 +136,16 @@ export default function ThoughtsOverview({ isActive, onClose }: Props) {
           </button>
         )
       })}
-      <OverviewSearch
-        value={query}
-        onChange={setQuery}
-        placeholder="搜索姓名/流派..."
-        minWidth={200}
-        className="ml-auto max-w-xs"
-      />
+      <div className="ml-auto flex items-center gap-2">
+        <CrossSectorRecommendationCard variant="chip" currentSector="allThoughts" />
+        <OverviewSearch
+          value={query}
+          onChange={setQuery}
+          placeholder="搜索姓名/流派..."
+          minWidth={200}
+          className="max-w-xs"
+        />
+      </div>
     </div>
   )
 
@@ -174,6 +196,7 @@ export default function ThoughtsOverview({ isActive, onClose }: Props) {
       {selected && (
         <ThinkerDetail
           thinker={selected}
+          list={filtered}
           onClose={() => {
             audioEngine.playModalClose()
             setSelectedId(null)
@@ -245,11 +268,25 @@ function ThinkerCard({ thinker, onClick }: { thinker: Thinker; onClick: () => vo
 }
 
 // ===== 详情弹窗 =====
-function ThinkerDetail({ thinker, onClose, onSelect }: { thinker: Thinker; onClose: () => void; onSelect: (id: string) => void }) {
+function ThinkerDetail({ thinker, list, onClose, onSelect }: { thinker: Thinker; list: Thinker[]; onClose: () => void; onSelect: (id: string) => void }) {
   const yearLabel = thinker.era
   const imgKw = `${thinker.name} ${thinker.westernName ?? ''} portrait bust`
   const eventImg = bingImage(imgKw, 800, 450)
   const color = REGION_COLORS[thinker.region] ?? '#9b7eb6'
+  const jumpToItem = useJumpToItem()
+
+  // 学习活动追踪：浏览事件 + 进度记账
+  useEffect(() => {
+    useLearningActivityStore.getState().recordView('allThoughts', thinker.id, 'thinker')
+    useLearningPathStore.getState().markThoughtVisited(thinker.id)
+  }, [thinker.id])
+
+  const isFav = useFavoritesStore(s => s.isFavorite('thinker', thinker.id))
+  const toggleFav = () => {
+    const willFav = !isFav
+    useFavoritesStore.getState().toggle('thinker', thinker.id)
+    useLearningActivityStore.getState().recordFavorite('allThoughts', thinker.id, willFav)
+  }
 
   return (
     <ModalShell isOpen onClose={onClose} innerStyle={{ borderColor: color + '60' }}>
@@ -274,6 +311,17 @@ function ThinkerDetail({ thinker, onClose, onSelect }: { thinker: Thinker; onClo
             </h2>
           </div>
           <button
+            onClick={toggleFav}
+            className="absolute top-3 right-[6.5rem] z-20 text-xl leading-none w-8 h-8 flex items-center justify-center rounded-lg bg-ink-900/60 hover:bg-ink-900/80 backdrop-blur"
+            title={isFav ? '取消收藏' : '收藏'}
+            aria-label={isFav ? '取消收藏' : '收藏'}
+          >
+            {isFav ? '⭐' : '☆'}
+          </button>
+          <div className="absolute top-3 right-14 z-20">
+            <TTSButton text={thinker.summary} title={thinker.name} accent={color} />
+          </div>
+          <button
             onClick={onClose}
             className="absolute top-3 right-3 z-20 text-parchment-50/80 hover:text-parchment-50 text-xl leading-none w-8 h-8 flex items-center justify-center rounded-lg bg-ink-900/60 hover:bg-ink-900/80 backdrop-blur"
             title="关闭 (ESC)"
@@ -282,6 +330,8 @@ function ThinkerDetail({ thinker, onClose, onSelect }: { thinker: Thinker; onClo
             ×
           </button>
         </div>
+
+        <DetailNavButtons list={list} currentId={thinker.id} onSelect={onSelect} accent={color} />
 
         <div className="p-6 space-y-4">
           {/* 简介 */}
@@ -293,20 +343,38 @@ function ThinkerDetail({ thinker, onClose, onSelect }: { thinker: Thinker; onClo
           {/* 富内容（复用 OverviewRichContent） */}
           <OverviewRichContent item={thinker as any} />
 
-          {/* 跳转其他思想家 */}
+          {/* 跳转其他思想家（B3：同板块走 onSelect，跨板块走 jumpToItem） */}
           {thinker.related && thinker.related.length > 0 && (
             <div>
               <div className="text-xs text-ink-300 uppercase tracking-wider mb-2">🔗 相关思想家</div>
               <div className="flex flex-wrap gap-2">
-                {thinker.related.map((r: any, i: number) => (
-                  <button
-                    key={i}
-                    onClick={() => onSelect(r.id)}
-                    className="px-3 py-1.5 rounded-lg bg-ink-700/60 hover:bg-ink-600 border border-ink-600 text-xs text-bone hover:text-vermilion-300 transition-colors"
-                  >
-                    → {r.title}
-                  </button>
-                ))}
+                {thinker.related.map((r: any, i: number) => {
+                  const sector = lookupSectorByItemId(r.id)
+                  const sameSector = sector === 'allThoughts'
+                  if (sameSector) {
+                    return (
+                      <RelatedChip
+                        key={i}
+                        id={r.id}
+                        title={r.title}
+                        reason={r.reason}
+                        onSelect={onSelect}
+                        accent={color}
+                      />
+                    )
+                  }
+                  return (
+                    <RelatedChip
+                      key={i}
+                      id={r.id}
+                      title={r.title}
+                      reason={r.reason}
+                      sector={sector ?? undefined}
+                      onJumpToSector={jumpToItem}
+                      accent={color}
+                    />
+                  )
+                })}
               </div>
             </div>
           )}

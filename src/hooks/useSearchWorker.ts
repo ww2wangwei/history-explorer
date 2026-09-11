@@ -10,19 +10,26 @@
  */
 import { useEffect, useRef, useState } from 'react'
 
+export type SearchSector =
+  | 'timeline' | 'allFigures' | 'allWars' | 'allCultures' | 'allGeography'
+  | 'allPoems' | 'civilizations' | 'allArts' | 'allMythologies' | 'allTraditions'
+  | 'allThoughts' | 'allReligion' | 'allTechnology' | 'allMusic'
+
 export interface SearchResultItem {
-  type: 'era' | 'event' | 'figure'
+  sector: SearchSector
+  type: SearchSector
   id: string
   title: string
   subtitle?: string
   year?: number
   endYear?: number
   color?: string
+  matchedField?: 'name' | 'westernName' | 'summary' | 'tag' | 'description'
 }
 
 interface WorkerResponse {
   type: 'ready' | 'results'
-  counts?: { eras: number; events: number; people: number }
+  counts?: Record<string, number>
   results?: SearchResultItem[]
   durationMs?: number
   total?: number

@@ -21,7 +21,7 @@ function getErasSafe(): Era[] {
 }
 const eras = getErasSafe()
 
-export type PathId = 'timeline' | 'crossReference' | 'eraDetail' | 'review' | 'allFigures' | 'allWars' | 'allCultures' | 'allGeography' | 'allPoems' | 'civilizations' | 'allArts' | 'worldHistory' | 'timeTravel' | 'allQuestions' | 'allMythologies' | 'allTraditions'
+export type PathId = 'timeline' | 'crossReference' | 'eraDetail' | 'review' | 'allFigures' | 'allWars' | 'allCultures' | 'allGeography' | 'allPoems' | 'civilizations' | 'allArts' | 'worldHistory' | 'timeTravel' | 'allQuestions' | 'allMythologies' | 'allTraditions' | 'allMusic' | 'allThoughts' | 'allReligion' | 'allTechnology' | 'learningCenter'
 
 export interface PathProgress {
   visitedEraIds: string[]
@@ -51,6 +51,10 @@ export interface PathProgress {
   visitedMythIds?: string[]
   /** 仅 allMythologies 路径使用：最近查看的神话 */
   lastVisitedMythId?: string | null
+  /** allThoughts / allReligion / allTechnology / allMusic 路径使用：已浏览 item id 列表（统一字段） */
+  visitedItemIds?: string[]
+  /** allThoughts / allReligion / allTechnology / allMusic 路径使用：最近浏览 item */
+  lastVisitedItemId?: string | null
 }
 
 interface LearningPathState {
@@ -72,6 +76,14 @@ interface LearningPathState {
   markWorldHistoryVisited: (lessonId: string) => void
   /** 全神话：标记某条已读 */
   markMythVisited: (mythId: string) => void
+  /** 全思想：标记某 thinker 已读 */
+  markThoughtVisited: (itemId: string) => void
+  /** 全宗教：标记某 religion 已读 */
+  markReligionVisited: (itemId: string) => void
+  /** 全科技：标记某 technology 已读 */
+  markTechnologyVisited: (itemId: string) => void
+  /** 全音乐：标记某 musicItem 已读（保留兼容，allMusic 已在 PathId 中） */
+  markMusicItemVisited: (itemId: string) => void
   recordExit: () => void
   /** 获取某路径已学朝代 */
   getVisitedEras: (path: PathId) => string[]
@@ -104,6 +116,11 @@ export const useLearningPathStore = create<LearningPathState>()(
         allQuestions: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null },
         allMythologies: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null, visitedMythIds: [], lastVisitedMythId: null },
         allTraditions: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null },
+        allMusic: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null, visitedItemIds: [], lastVisitedItemId: null },
+        allThoughts: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null, visitedItemIds: [], lastVisitedItemId: null },
+        allReligion: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null, visitedItemIds: [], lastVisitedItemId: null },
+        allTechnology: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null, visitedItemIds: [], lastVisitedItemId: null },
+        learningCenter: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null },
       }
       return {
       progressByPath: defaultProgress,
@@ -243,6 +260,86 @@ export const useLearningPathStore = create<LearningPathState>()(
           }
         }),
 
+      markThoughtVisited: (itemId) =>
+        set(s => {
+          const cur = s.progressByPath.allThoughts ?? defaultProgress.allThoughts
+          const visited = cur.visitedItemIds?.includes(itemId)
+            ? cur.visitedItemIds ?? []
+            : [...(cur.visitedItemIds ?? []), itemId]
+          return {
+            progressByPath: {
+              ...s.progressByPath,
+              allThoughts: {
+                ...cur,
+                visitedItemIds: visited,
+                lastVisitedItemId: itemId,
+                lastVisitedAt: Date.now(),
+              },
+            },
+            lastViewedAt: Date.now(),
+          }
+        }),
+
+      markReligionVisited: (itemId) =>
+        set(s => {
+          const cur = s.progressByPath.allReligion ?? defaultProgress.allReligion
+          const visited = cur.visitedItemIds?.includes(itemId)
+            ? cur.visitedItemIds ?? []
+            : [...(cur.visitedItemIds ?? []), itemId]
+          return {
+            progressByPath: {
+              ...s.progressByPath,
+              allReligion: {
+                ...cur,
+                visitedItemIds: visited,
+                lastVisitedItemId: itemId,
+                lastVisitedAt: Date.now(),
+              },
+            },
+            lastViewedAt: Date.now(),
+          }
+        }),
+
+      markTechnologyVisited: (itemId) =>
+        set(s => {
+          const cur = s.progressByPath.allTechnology ?? defaultProgress.allTechnology
+          const visited = cur.visitedItemIds?.includes(itemId)
+            ? cur.visitedItemIds ?? []
+            : [...(cur.visitedItemIds ?? []), itemId]
+          return {
+            progressByPath: {
+              ...s.progressByPath,
+              allTechnology: {
+                ...cur,
+                visitedItemIds: visited,
+                lastVisitedItemId: itemId,
+                lastVisitedAt: Date.now(),
+              },
+            },
+            lastViewedAt: Date.now(),
+          }
+        }),
+
+      markMusicItemVisited: (itemId) =>
+        set(s => {
+          const cur = s.progressByPath.allMusic ?? defaultProgress.allMusic
+          const visited = cur.visitedItemIds?.includes(itemId)
+            ? cur.visitedItemIds ?? []
+            : [...(cur.visitedItemIds ?? []), itemId]
+          return {
+            progressByPath: {
+              ...s.progressByPath,
+              allMusic: {
+                ...cur,
+                visitedItemIds: visited,
+                lastVisitedItemId: itemId,
+                lastVisitedAt: Date.now(),
+              },
+            },
+            lastViewedAt: Date.now(),
+          }
+        }),
+
       recordExit: () => set({ lastViewedAt: Date.now() }),
 
       getVisitedEras: (path) => get().progressByPath[path]?.visitedEraIds ?? [],
@@ -305,6 +402,11 @@ export const useLearningPathStore = create<LearningPathState>()(
           allQuestions: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null },
           allMythologies: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null, visitedMythIds: [], lastVisitedMythId: null },
           allTraditions: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null },
+          allMusic: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null, visitedItemIds: [], lastVisitedItemId: null },
+          allThoughts: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null, visitedItemIds: [], lastVisitedItemId: null },
+          allReligion: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null, visitedItemIds: [], lastVisitedItemId: null },
+          allTechnology: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null, visitedItemIds: [], lastVisitedItemId: null },
+          learningCenter: { visitedEraIds: [], lastVisitedEraId: null, lastVisitedAt: null },
         }
         if (persistedState.progressByPath) {
           for (const key of Object.keys(mergedProgress) as PathId[]) {

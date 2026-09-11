@@ -6,7 +6,7 @@
  * 使用统一的 OverviewLayout + OverviewSearch + OverviewRichContent
  * 与其他板块（全思想、全神话、全人物...）保持一致的风格。
  */
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import OverviewLayout from '@/components/ui/OverviewLayout'
 import OverviewSearch from '@/components/ui/OverviewSearch'
 import EmptyState from '@/components/ui/EmptyState'
@@ -15,6 +15,15 @@ import { bingImage } from '@/utils/geoImage'
 import { audioEngine } from '@/utils/audioEngine'
 import ModalShell from '@/components/ui/Modal'
 import { OverviewRichContent } from '@/components/ui/OverviewRichContent'
+import { useLearningActivityStore } from '@/store/useLearningActivityStore'
+import { useLearningPathStore } from '@/store/useLearningPathStore'
+import { useFavoritesStore } from '@/store/useFavoritesStore'
+import DetailNavButtons from '@/components/ui/DetailNavButtons'
+import TTSButton from '@/components/ui/TTSButton'
+import CrossSectorRecommendationCard from '@/components/CrossSectorRecommendationCard'
+import RelatedChip from '@/components/ui/RelatedChip'
+import { lookupSectorByItemId } from '@/utils/lookupSectorByItemId'
+import { useJumpToItem } from '@/hooks/useJumpToItem'
 
 interface Props {
   isActive: boolean
@@ -38,6 +47,16 @@ export default function TechnologyOverview({ isActive, onClose }: Props) {
   const [categoryFilter, setCategoryFilter] = useState<string>('all')
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+
+  // 接收来自全局搜索的 pending item
+  useEffect(() => {
+    if (!isActive) return
+    const pending = sessionStorage.getItem('pendingSelectItemId')
+    if (pending && TECHNOLOGIES.some(t => t.id === pending)) {
+      setSelectedId(pending)
+      sessionStorage.removeItem('pendingSelectItemId')
+    }
+  }, [isActive])
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim()
@@ -82,13 +101,16 @@ export default function TechnologyOverview({ isActive, onClose }: Props) {
           </button>
         )
       })}
-      <OverviewSearch
-        value={query}
-        onChange={setQuery}
-        placeholder="搜索科技名/类别..."
-        minWidth={200}
-        className="ml-auto max-w-xs"
-      />
+      <div className="ml-auto flex items-center gap-2">
+        <CrossSectorRecommendationCard variant="chip" currentSector="allTechnology" />
+        <OverviewSearch
+          value={query}
+          onChange={setQuery}
+          placeholder="搜索科技名/类别..."
+          minWidth={200}
+          className="max-w-xs"
+        />
+      </div>
     </div>
   )
 
@@ -137,6 +159,7 @@ export default function TechnologyOverview({ isActive, onClose }: Props) {
       {selected && (
         <TechDetail
           tech={selected}
+          list={filtered}
           onClose={() => {
             audioEngine.playModalClose()
             setSelectedId(null)
@@ -207,10 +230,24 @@ function TechCard({ tech, onClick }: { tech: Technology; onClick: () => void }) 
   )
 }
 
-function TechDetail({ tech, onClose, onSelect }: { tech: Technology; onClose: () => void; onSelect: (id: string) => void }) {
+function TechDetail({ tech, list, onClose, onSelect }: { tech: Technology; list: Technology[]; onClose: () => void; onSelect: (id: string) => void }) {
   const imgKw = `${tech.name} ${tech.westernName ?? ''} innovation history`
   const eventImg = bingImage(imgKw, 800, 450)
   const color = TECH_CATEGORIES.find(c => (CATEGORY_KEYWORDS[tech.category] ?? tech.category) === c.id)?.color ?? '#9b7eb6'
+  const jumpToItem = useJumpToItem()
+
+  // 学习活动追踪
+  useEffect(() => {
+    useLearningActivityStore.getState().recordView('allTechnology', tech.id, 'technology')
+    useLearningPathStore.getState().markTechnologyVisited(tech.id)
+  }, [tech.id])
+
+  const isFav = useFavoritesStore(s => s.isFavorite('technology', tech.id))
+  const toggleFav = () => {
+    const willFav = !isFav
+    useFavoritesStore.getState().toggle('technology', tech.id)
+    useLearningActivityStore.getState().recordFavorite('allTechnology', tech.id, willFav)
+  }
 
   return (
     <ModalShell isOpen onClose={onClose} innerStyle={{ borderColor: color + '60' }}>
@@ -234,6 +271,17 @@ function TechDetail({ tech, onClose, onSelect }: { tech: Technology; onClose: ()
             </h2>
           </div>
           <button
+            onClick={toggleFav}
+            className="absolute top-3 right-[6.5rem] z-20 text-xl leading-none w-8 h-8 flex items-center justify-center rounded-lg bg-ink-900/60 hover:bg-ink-900/80 backdrop-blur"
+            title={isFav ? '取消收藏' : '收藏'}
+            aria-label={isFav ? '取消收藏' : '收藏'}
+          >
+            {isFav ? '⭐' : '☆'}
+          </button>
+          <div className="absolute top-3 right-14 z-20">
+            <TTSButton text={tech.summary} title={tech.name} accent={color} />
+          </div>
+          <button
             onClick={onClose}
             className="absolute top-3 right-3 z-20 text-parchment-50/80 hover:text-parchment-50 text-xl leading-none w-8 h-8 flex items-center justify-center rounded-lg bg-ink-900/60 hover:bg-ink-900/80 backdrop-blur"
             title="关闭 (ESC)"
@@ -242,6 +290,8 @@ function TechDetail({ tech, onClose, onSelect }: { tech: Technology; onClose: ()
             ×
           </button>
         </div>
+
+        <DetailNavButtons list={list} currentId={tech.id} onSelect={onSelect} accent={color} />
 
         <div className="p-6 space-y-4">
           <div>
@@ -255,15 +305,33 @@ function TechDetail({ tech, onClose, onSelect }: { tech: Technology; onClose: ()
             <div>
               <div className="text-xs text-ink-300 uppercase tracking-wider mb-2">🔗 相关科技</div>
               <div className="flex flex-wrap gap-2">
-                {tech.related.map((r: any, i: number) => (
-                  <button
-                    key={i}
-                    onClick={() => onSelect(r.id)}
-                    className="px-3 py-1.5 rounded-lg bg-ink-700/60 hover:bg-ink-600 border border-ink-600 text-xs text-bone hover:text-vermilion-300 transition-colors"
-                  >
-                    → {r.title}
-                  </button>
-                ))}
+                {tech.related.map((r: any, i: number) => {
+                  const sector = lookupSectorByItemId(r.id)
+                  const sameSector = sector === 'allTechnology'
+                  if (sameSector) {
+                    return (
+                      <RelatedChip
+                        key={i}
+                        id={r.id}
+                        title={r.title}
+                        reason={r.reason}
+                        onSelect={onSelect}
+                        accent={color}
+                      />
+                    )
+                  }
+                  return (
+                    <RelatedChip
+                      key={i}
+                      id={r.id}
+                      title={r.title}
+                      reason={r.reason}
+                      sector={sector ?? undefined}
+                      onJumpToSector={jumpToItem}
+                      accent={color}
+                    />
+                  )
+                })}
               </div>
             </div>
           )}

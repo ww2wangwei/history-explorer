@@ -162,6 +162,7 @@ fontFamily: {
       animation: {
         'stamp-drop': 'stamp-drop 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both',
         'ink-ripple': 'ink-ripple 2.4s ease-out infinite',
+        'pulse-slow': 'pulse-slow 2.6s ease-in-out infinite',
       },
       keyframes: {
         'stamp-drop': {
@@ -169,6 +170,10 @@ fontFamily: {
           '55%':  { transform: 'rotate(-12deg) scale(0.92)', opacity: '1', filter: 'blur(0)' },
           '72%':  { transform: 'rotate(-12deg) scale(1.04)' },
           '100%': { transform: 'rotate(-12deg) scale(1)' },
+        },
+        'pulse-slow': {
+          '0%, 100%': { opacity: '1', transform: 'scale(1)' },
+          '50%':      { opacity: '0.78', transform: 'scale(1.025)' },
         },
         'ink-ripple': {
           '0%':   { transform: 'scale(0.6)', opacity: '0.8' },

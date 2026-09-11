@@ -19,6 +19,7 @@ import { summarizeEra } from '@/utils/summarize'
 import { useJumpToMap } from '@/hooks/useJumpToMap'
 import { useGoalStore } from '@/store/useGoalStore'
 import { useLearningPathStore, type PathId } from '@/store/useLearningPathStore'
+import { useLearningActivityStore } from '@/store/useLearningActivityStore'
 import { usePoemStore } from '@/store/usePoemStore'
 import { useQuestionsStore } from '@/store/useQuestionsStore'
 import { audioEngine } from '@/utils/audioEngine'
@@ -33,6 +34,9 @@ import { Seal, GreekKeyDivider } from '@/components/ui/ChineseOrnament'
 import ThoughtsOverview from '@/components/Thoughts/ThoughtsOverview'
 import TechnologyOverview from '@/components/Technology/TechnologyOverview'
 import ReligionOverview from '@/components/Religion/ReligionOverview'
+import MusicOverview from '@/components/Music/MusicOverview'
+import CrossSectorRecommendationCard from '@/components/CrossSectorRecommendationCard'
+import LearningCenterOverview from '@/components/LearningCenter/LearningCenterOverview'
 
 // 🎯 性能优化：data 改用懒加载共享 loader — 不再静态 import，eras.json + events.json
 //   从主 bundle 拆出。数据未到位时 eras/events 为空数组（useCoreDataReady 检测）。
@@ -49,6 +53,8 @@ interface Props {
 }
 
 const PATHS: { id: string; icon: string; title: string; desc: string; color: string; imageKeyword: string; imageUrl?: string }[] = [
+  // 学习中心 · 总览（首位）
+  { id: 'learningCenter', icon: '🎓', title: '学习中心', desc: '18 板块学习总览 · 智能推荐 · 掌握度 · 收藏', color: '#6b46c1', imageKeyword: 'study graduation cap books library' },
   // 高清图全部来自 Wikimedia Commons（公共版权）
   { id: 'timeline', icon: '📜', title: '朝代时间线', desc: '按时间顺序学习每个朝代', color: '#c89a5b', imageKeyword: 'chinese dynasty scroll timeline',
     imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/8e/A_Thousand_Li_of_Rivers_and_Mountains_part.jpg' }, // 千里江山图（北宋·王希孟）
@@ -83,6 +89,7 @@ const PATHS: { id: string; icon: string; title: string; desc: string; color: str
   { id: 'allThoughts', icon: '💡', title: '全思想', desc: '集中收集整理全人类的思想精华 · 老子·孔子·苏格拉底·柏拉图·佛陀·更多', color: '#9b7eb6', imageKeyword: 'philosophy ancient greek thinker meditation candle' },
   { id: 'allTechnology', icon: '⚙️', title: '全科技', desc: '整理人类发展至今最具影响力的科技创新 · 火·农业·文字·纸·印刷·蒸汽·电力·互联网', color: '#d4a85b', imageKeyword: 'invention technology gears industry innovation' },
   { id: 'allReligion', icon: '🛕', title: '全宗教', desc: '详细整理从古至今的重要宗教 · 基督教·伊斯兰教·佛教·印度教·犹太教·道教·儒教·锡克教·耆那教·巴哈伊', color: '#5b9bc8', imageKeyword: 'religion temple worship spiritual' },
+  { id: 'allMusic', icon: '🎵', title: '全音乐', desc: '古典音乐 · 流行音乐 · 摇滚乐 — 三类精选代表人物与名曲', color: '#9c5bb8', imageKeyword: 'classical music pop rock grand piano concert orchestra violin' },
 ]
 
 // === 主路径（4 个核心） ===
@@ -94,13 +101,26 @@ const MAIN_PATHS = PATHS.filter(p => MAIN_PATH_IDS.includes(p.id))
 const MORE_PATHS = PATHS.filter(p => !MAIN_PATH_IDS.includes(p.id))
 
 // === 文史天梯在主路径里特殊处理（无 progress） ===
+// 各板块总数（用于显示进度 X/Y 与百分比）
+// ⚠️ 维护说明：每条数据文件新增/删除条目时，必须同步更新这里的数字。
+// 已废弃的"无限探索"显示已经移除——所有板块都有真实计数。
 const PATH_TOTALS: Record<string, number> = {
-  allFigures: 26,
-  allPoems: 100,
+  timeline: 36,            // 朝代数（eras.json 总数；保留兼容）
+  allFigures: 26,          // 精选人物（people.json 中筛选子集）
+  allPoems: 100,           // poems.json poems 数组
+  allWars: 56,             // majorWars.ts
+  allCultures: 176,        // culture-events.json
+  allGeography: 72,        // historic-places.ts
   civilizations: 15,
   allArts: 60,
-  allMythologies: 78,
+  allMythologies: 78,      // mythologies.ts MYTHOLOGIES
   worldHistory: 161,
+  allTraditions: 98,       // traditions.ts TRADITIONS
+  allThoughts: 62,         // allThoughts.ts THINKERS
+  allReligion: 28,         // allReligion.ts RELIGIONS
+  allTechnology: 46,       // allTechnology.ts TECHNOLOGIES
+  allMusic: 130,           // allMusic.ts MUSIC
+  allQuestions: 28,        // questions.json
 }
 
 export default function Dashboard({ isActive, onEnterMap, onEnterPath, onEnterLadder }: Props) {
@@ -129,6 +149,8 @@ export default function Dashboard({ isActive, onEnterMap, onEnterPath, onEnterLa
   const [showThoughts, setShowThoughts] = useState(false)
   const [showTechnology, setShowTechnology] = useState(false)
   const [showReligion, setShowReligion] = useState(false)
+  const [showMusic, setShowMusic] = useState(false)
+  const [showLearningCenter, setShowLearningCenter] = useState(false)
 
   const learnEra: Era | null = learnEraId ? (eras.find(e => e.id === learnEraId) ?? null) : null
   const welcomeTitleRef = useRef<HTMLDivElement | null>(null)
@@ -222,6 +244,41 @@ export default function Dashboard({ isActive, onEnterMap, onEnterPath, onEnterLa
     return () => { tl.kill() }
   }, [currentYear])
 
+  // 全局搜索事件：监听 SearchBar 点击新板块命中项
+  //  打开对应 modal 并尝试选中 item
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const ce = e as CustomEvent<{ sector: string; itemId: string }>
+      const { sector, itemId } = ce.detail ?? { sector: '', itemId: '' }
+      if (!sector) return
+      audioEngine.playModalOpen()
+      if (sector === 'allThoughts') setShowThoughts(true)
+      else if (sector === 'allReligion') setShowReligion(true)
+      else if (sector === 'allTechnology') setShowTechnology(true)
+      else if (sector === 'allMusic') setShowMusic(true)
+      else if (sector === 'learningCenter') setShowLearningCenter(true)
+      // C3: 持久化最近打开的板块（用于刷新后自动恢复）
+      useLearningActivityStore.getState().setLastOpenedSector(sector as PathId)
+      // 暂存待选中 itemId，由各 Overview 在挂载时消费
+      sessionStorage.setItem('pendingSelectItemId', itemId)
+    }
+    window.addEventListener('openSectorDetail', handler)
+    return () => window.removeEventListener('openSectorDetail', handler)
+  }, [])
+
+  // C3: 启动时恢复 lastOpenedSector（持久化在 localStorage）
+  // 仅恢复 5 个 modal 板块；timeline 路径不参与持久化（由 main.mode 决定）
+  useEffect(() => {
+    const last = useLearningActivityStore.getState().lastOpenedSector
+    if (!last) return
+    if (last === 'allThoughts') setShowThoughts(true)
+    else if (last === 'allReligion') setShowReligion(true)
+    else if (last === 'allTechnology') setShowTechnology(true)
+    else if (last === 'allMusic') setShowMusic(true)
+    else if (last === 'learningCenter') setShowLearningCenter(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const todayCount = useMemo(() => countTodayReviews(cardsArr), [cardsArr])
   const cardsCount = useMemo(() => Object.keys(cardsArr).length, [cardsArr])
   const dueCount = useMemo(() => {
@@ -308,23 +365,35 @@ export default function Dashboard({ isActive, onEnterMap, onEnterPath, onEnterLa
     <div className="w-full h-full overflow-y-auto scrollbar-thin bg-ink-900 ink-wash-bg paper-texture vignette">
       <div className="max-w-5xl mx-auto px-6 py-4">
         {/* === 1. 标题（极简） === */}
-        <div ref={welcomeTitleRef} className="mb-4">
-          <h1 className="text-2xl font-brush text-bone mb-1 tracking-wide inline-block">
-            📜 历史探索者
-          </h1>
-          <p className="text-ink-300 text-xs leading-relaxed">
-            当前定位 {currentYear < 0 ? `公元前${-currentYear}` : currentYear} 年 ·
-            系统梳理中国与世界 50 个朝代 + 251 个历史事件的时空脉络。
-          </p>
+        <div ref={welcomeTitleRef} className="mb-4 flex items-start justify-between gap-4 flex-wrap">
+          <div>
+            <h1 className="text-2xl font-brush text-bone mb-1 tracking-wide inline-block">
+              📜 历史探索者
+            </h1>
+            <p className="text-ink-300 text-xs leading-relaxed">
+              当前定位 {currentYear < 0 ? `公元前${-currentYear}` : currentYear} 年 ·
+              系统梳理中国与世界 50 个朝代 + 251 个历史事件的时空脉络。
+            </p>
+          </div>
+          {/* B4: 跨朝代参考累计徽章（持久显示，不依赖推荐面板） */}
+          <div
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ink-800/60 border border-bronze-600/30 text-xs font-serif text-bronze-300/90"
+            title="累计参考过跨朝代关联的朝代数（progressByPath.crossReference.visitedEraIds.length）"
+          >
+            <span>📚</span>
+            <span>已跨参</span>
+            <span className="text-vermilion-400 font-medium tabular-nums text-sm">{xrefVisitedCount}</span>
+            <span>个朝代</span>
+          </div>
         </div>
 
-        {/* === 2. 学习路径（14 卡 · 3 列行网格 · motionsites 风） === */}
+        {/* === 2. 学习路径（19 卡 · 3 列行网格 · motionsites 风） === */}
         <div className="flex items-center gap-4 mb-3">
           <span className="font-brush text-lg text-bone tracking-[0.4em]">学习路径</span>
           <div className="flex-1">
             <GreekKeyDivider />
           </div>
-          <span className="text-xs text-ink-400 font-brush tracking-widest">17 板块</span>
+          <span className="text-xs text-ink-400 font-brush tracking-widest">19 板块</span>
         </div>
       </div>
 
@@ -343,14 +412,27 @@ export default function Dashboard({ isActive, onEnterMap, onEnterPath, onEnterLa
         onOpenThoughts={() => {
           audioEngine.playModalOpen()
           setShowThoughts(true)
+          useLearningActivityStore.getState().setLastOpenedSector('allThoughts')
         }}
         onOpenTechnology={() => {
           audioEngine.playModalOpen()
           setShowTechnology(true)
+          useLearningActivityStore.getState().setLastOpenedSector('allTechnology')
         }}
         onOpenReligion={() => {
           audioEngine.playModalOpen()
           setShowReligion(true)
+          useLearningActivityStore.getState().setLastOpenedSector('allReligion')
+        }}
+        onOpenMusic={() => {
+          audioEngine.playModalOpen()
+          setShowMusic(true)
+          useLearningActivityStore.getState().setLastOpenedSector('allMusic')
+        }}
+        onOpenLearningCenter={() => {
+          audioEngine.playModalOpen()
+          setShowLearningCenter(true)
+          useLearningActivityStore.getState().setLastOpenedSector('learningCenter')
         }}
         newPathId="ladder"
       />
@@ -358,7 +440,10 @@ export default function Dashboard({ isActive, onEnterMap, onEnterPath, onEnterLa
       {/* Filmstrip 已包含全思想板块（横向折叠第 15 个） */}
 
       <div className="px-4 sm:px-8 py-4">
-        {/* === 3. Hero CTA（当前推荐 · 卷轴式） === */}
+        {/* === 3a. 跨板块推荐（B2 智能推荐 · 优先显示） === */}
+        <CrossSectorRecommendationCard variant="dashboard" />
+
+        {/* === 3b. Hero CTA（当前推荐 · 卷轴式 · 时间线朝代） === */}
         {recommendation && (
           <div
             className="mb-10 cursor-pointer group focus-ring transition-transform hover:translate-y-[-1px]"
@@ -446,6 +531,12 @@ export default function Dashboard({ isActive, onEnterMap, onEnterPath, onEnterLa
                   className="font-serif text-xs text-ink-400 tracking-[0.35em] group-hover:text-vermilion-400 transition-colors"
                 >
                   展卷而入
+                </span>
+                <span
+                  className="text-[11px] text-bronze-400/85 font-serif tabular-nums"
+                  title="跨朝代参考过的朝代数 · progressByPath.crossReference.visitedEraIds"
+                >
+                  📚 已跨参 <span className="text-vermilion-400 font-medium">{xrefVisitedCount}</span> 个朝代
                 </span>
                 <span className="text-vermilion-400 text-sm group-hover:translate-x-1.5 transition-transform">
                   →
@@ -611,354 +702,28 @@ export default function Dashboard({ isActive, onEnterMap, onEnterPath, onEnterLa
           onClose={() => { audioEngine.playModalClose(); setShowReligion(false) }}
         />
       )}
+
+      {/* 🎵 全音乐 Modal */}
+      {showMusic && (
+        <MusicOverview
+          isActive={showMusic}
+          onClose={() => { audioEngine.playModalClose(); setShowMusic(false) }}
+        />
+      )}
+
+      {/* 🎓 学习中心 Modal */}
+      {showLearningCenter && (
+        <LearningCenterOverview
+          isActive={showLearningCenter}
+          onClose={() => { audioEngine.playModalClose(); setShowLearningCenter(false) }}
+        />
+      )}
     </div>
   )
 }
 
-// ===== MotionsitesCard =====
-// 灵感：motionsites.ai 的 wide preview cards + awwwards Wabi-Sabi 项目页
-// 设计：每个板块一个矩形卡
-//   - variant='hero' (默认)：横向，左预览 + 右文字（重点推荐）
-//   - variant='grid'：纵向，上预览 + 下文字（2-col grid 紧凑展示）
-function MotionsitesCard({
-  path: p,
-  visited,
-  total,
-  onClick,
-  highlight,
-  variant = 'hero',
-}: {
-  path: { id: string; icon: string; title: string; desc: string; color: string; imageKeyword: string; imageUrl?: string }
-  visited: number
-  total: number
-  onClick: () => void
-  highlight?: boolean
-  variant?: 'hero' | 'grid'
-}) {
-  const pct = total > 0 ? Math.round((visited / total) * 100) : 0
-  const accent = p.color
-
-  const isGrid = variant === 'grid'
-  // 13 个板块共用 Bing CDN 图（主区 800×450、次区 grid 400×220）
-  const bgW = isGrid ? 400 : 800
-  const bgH = isGrid ? 220 : 450
-
-  return (
-    <button
-      onClick={onClick}
-      className={`group relative overflow-hidden rounded-xl transition-all hover:translate-y-[-2px] focus:outline-none w-full text-left flex ${
-        isGrid ? 'flex-col' : 'flex'
-      } ${highlight ? 'ring-1 ring-vermilion-500/60' : ''}`}
-      style={{
-        background: 'rgb(var(--bg-card-rgb) / 0.85)',
-        boxShadow: highlight
-          ? '0 6px 24px rgba(0,0,0,0.4), 0 0 0 1px rgb(var(--vermilion-rgb) / 0.5), inset 0 0 0 1px rgb(var(--gold-rgb) / 0.4)'
-          : '0 4px 16px rgba(0,0,0,0.3), inset 0 0 0 1px rgb(var(--gold-rgb) / 0.25)',
-      }}
-    >
-      {/* 预览区：hero=左 40%（横），grid=顶部 100%（纵） */}
-      <div
-        className={`relative overflow-hidden shrink-0 ${isGrid ? 'w-full' : 'w-2/5'}`}
-        style={{
-          background: `linear-gradient(135deg, ${accent}66 0%, ${accent}22 100%)`,
-          backgroundImage: `url(${bingImage(p.imageKeyword, bgW, bgH)})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          minHeight: isGrid ? 110 : 140,
-          aspectRatio: isGrid ? '16/9' : undefined,
-        }}
-      >
-        {/* 暗色蒙版（保证顶部百分比 / 底部进度条可读） */}
-        <div
-          aria-hidden
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.12) 35%, rgba(0,0,0,0.55) 100%)',
-          }}
-        />
-        {/* 装饰：左上角小色块 */}
-        <div className="absolute top-2 left-2 z-10 flex items-center gap-1">
-          <span className={isGrid ? 'text-base' : 'text-xl'}>{p.icon}</span>
-          {visited > 0 && pct > 0 && (
-            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-vermilion-500/80 text-bone font-bold">
-              {pct}%
-            </span>
-          )}
-        </div>
-        {/* 底部进度条 */}
-        {total > 0 && pct > 0 && (
-          <div className="absolute bottom-0 left-0 right-0 h-1 bg-ink-900/40">
-            <div className="h-full transition-all duration-500 progress-bar" style={{ width: `${pct}%`, background: accent }} />
-          </div>
-        )}
-      </div>
-      {/* 文字区 */}
-      <div className={`flex-1 min-w-0 flex flex-col justify-between ${isGrid ? 'p-3' : 'p-4'}`}>
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <h3 className={`font-serif tracking-wide truncate ${isGrid ? 'text-sm' : 'text-lg'} text-bone`}>{p.title}</h3>
-            {highlight && (
-              <span className="text-[9px] px-1.5 py-0.5 rounded bg-vermilion-500/30 border border-vermilion-500/50 text-vermilion-300 font-bold tracking-wider shrink-0">NEW</span>
-            )}
-          </div>
-          <p className={`${isGrid ? 'text-[10px] line-clamp-1' : 'text-[11px] line-clamp-2'} text-ink-300 leading-relaxed`}>{p.desc}</p>
-        </div>
-        <div className="flex items-center justify-between mt-1.5">
-          <span className="text-[9px] text-ink-300 tabular-nums">
-            {total > 0 ? `${visited} / ${total}` : '无限探索'}
-          </span>
-          <span
-            className="font-serif text-[10px] tracking-widest transition-colors"
-            style={{ color: accent }}
-          >
-            进入 →
-          </span>
-        </div>
-      </div>
-    </button>
-  )
-}
-
-// ===== PathScrollCard =====
-// 行形全宽卡 — 灵感：motionsites.ai 的横排 row cards
-// 3 列 grid 中每张卡撑满列宽，landscape 16:9（行形状），图片铺满、文字浮于左下
-function PathScrollCard({
-  path: p,
-  visited,
-  total,
-  onClick,
-  highlight,
-}: {
-  path: { id: string; icon: string; title: string; desc: string; color: string; imageKeyword: string; imageUrl?: string }
-  visited: number
-  total: number
-  onClick: () => void
-  highlight?: boolean
-}) {
-  const pct = total > 0 ? Math.round((visited / total) * 100) : 0
-  const accent = p.color
-  return (
-    <button
-      onClick={onClick}
-      className={`group relative block w-full overflow-hidden rounded-xl text-left transition-all hover:-translate-y-0.5 focus:outline-none ${
-        highlight ? 'ring-1 ring-vermilion-500/60' : ''
-      }`}
-      style={{
-        aspectRatio: '16 / 9',
-        background: 'rgb(var(--bg-card-rgb) / 0.85)',
-        boxShadow: highlight
-          ? '0 6px 24px rgba(0,0,0,0.4), 0 0 0 1px rgb(var(--vermilion-rgb) / 0.5), inset 0 0 0 1px rgb(var(--gold-rgb) / 0.4)'
-          : '0 4px 16px rgba(0,0,0,0.35), inset 0 0 0 1px rgb(var(--gold-rgb) / 0.25)',
-      }}
-      aria-label={`${p.title} — ${p.desc}`}
-    >
-      {/* 背景图 */}
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
-        style={{ backgroundImage: `url(${bingImage(p.imageKeyword, 800, 450)})` }}
-      />
-      {/* 暗色蒙版：底部深 + 顶部轻，保证文字可读 */}
-      <div
-        aria-hidden
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(0,0,0,0.20) 0%, rgba(0,0,0,0.05) 35%, rgba(0,0,0,0.80) 100%)',
-        }}
-      />
-      {/* 顶部：icon + NEW 徽章 / 进度百分比 */}
-      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between z-10">
-        <span className="text-xl drop-shadow">{p.icon}</span>
-        <div className="flex items-center gap-1">
-          {highlight && (
-            <span className="text-[9px] px-1.5 py-0.5 rounded bg-vermilion-500/90 text-bone font-bold tracking-wider">
-              NEW
-            </span>
-          )}
-          {visited > 0 && pct > 0 && (
-            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-vermilion-500/85 text-bone font-bold backdrop-blur">
-              {pct}%
-            </span>
-          )}
-        </div>
-      </div>
-      {/* 底部：标题 + 描述 + 进度条 */}
-      <div className="absolute bottom-0 left-0 right-0 p-3 z-10">
-        <h3 className="font-serif text-sm text-bone tracking-wide truncate mb-0.5 drop-shadow">
-          {p.title}
-        </h3>
-        <p className="text-[10px] text-bone/75 leading-snug line-clamp-2 mb-1.5 drop-shadow">
-          {p.desc}
-        </p>
-        {total > 0 && pct > 0 && (
-          <div className="h-0.5 bg-bone/15 overflow-hidden rounded-full">
-            <div
-              className="h-full transition-all duration-500 progress-bar"
-              style={{ width: `${pct}%`, background: accent }}
-            />
-          </div>
-        )}
-        <div className="flex items-center justify-between mt-1.5">
-          <span className="text-[9px] text-bone/60 tabular-nums">
-            {total > 0 ? `${visited} / ${total}` : '无限探索'}
-          </span>
-          <span
-            className="font-serif text-[10px] tracking-widest transition-transform group-hover:translate-x-0.5"
-            style={{ color: accent }}
-          >
-            进入 →
-          </span>
-        </div>
-      </div>
-    </button>
-  )
-}
-
-// ===== PrimaryPathCard =====
-
-function PrimaryPathCard({
-  path: p,
-  visited,
-  total,
-  onClick,
-  highlight,
-  preview,
-  size = 'normal',
-  className = '',
-}: {
-  path: { id: string; icon: string; title: string; desc: string; color: string; imageKeyword: string; imageUrl?: string }
-  visited: number
-  total: number
-  onClick: () => void
-  highlight?: boolean
-  /** 可选的卡片专属预览元素（如朝代时间线卡的小型时间线） */
-  preview?: ReactNode
-  /** bento 排版：大卡（2×2） vs 小卡（1×1） vs 竖卡（1×2） */
-  size?: 'large' | 'normal' | 'tall'
-  /** 额外的 className（如 col-span/row-span） */
-  className?: string
-}) {
-  const pct = total > 0 ? Math.round((visited / total) * 100) : 0
-  const isNew = highlight
-  const accent = p.color
-  const isLarge = size === 'large'
-  const isTall = size === 'tall'
-  return (
-    <button
-      onClick={onClick}
-      className={`group relative overflow-hidden rounded-lg transition-all hover:translate-y-[-3px] focus:outline-none h-full text-left flex flex-col ${className}`}
-      style={{
-        boxShadow: isNew
-          ? '0 4px 16px rgba(0,0,0,0.3), 0 0 0 1px rgb(var(--vermilion-rgb) / 0.5), inset 0 0 0 1px rgb(var(--gold-rgb) / 0.4)'
-          : '0 4px 12px rgba(0,0,0,0.25), inset 0 0 0 1px rgb(var(--gold-rgb) / 0.3)',
-        background: 'rgb(var(--bg-card-rgb) / 0.95)',
-      }}
-    >
-      {/* 顶部彩色边条 */}
-      <div className="h-1 shrink-0" style={{ background: accent }} aria-hidden />
-
-      {/* 主体区：左 icon + 右标题（无图片） */}
-      <div className={`flex-1 flex ${
-          isLarge ? 'flex-col p-3 gap-2' :
-          isTall ? 'flex-col p-2 gap-1.5' :
-          'flex-row items-center gap-2 p-2'
-        }`}>
-        {/* 左上 / 大卡顶部 icon */}
-        <div
-          className={`shrink-0 flex items-center justify-center rounded-md ${
-            isLarge ? 'w-12 h-12 text-3xl' :
-            isTall ? 'w-9 h-9 text-lg' :
-            'w-9 h-9 text-lg'
-          }`}
-          style={{
-            background: `linear-gradient(135deg, ${accent}33 0%, ${accent}66 100%)`,
-            boxShadow: `0 0 12px ${accent}33`,
-            border: `1px solid ${accent}55`,
-          }}
-        >
-          {p.icon}
-        </div>
-
-        {/* 文字主体 */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-1.5">
-            <h3
-              className={`font-brush tracking-wider leading-tight truncate ${
-                isLarge ? 'text-lg' :
-                isTall ? 'text-sm' :
-                'text-xs'
-              }`}
-              style={{ color: accent }}
-            >
-              {p.title}
-            </h3>
-            {isNew && (
-              <span
-                className="font-brush text-[10px] px-1.5 py-0.5 rounded-[2px] shrink-0"
-                style={{
-                  background: 'rgb(var(--vermilion-rgb) / 0.92)',
-                  color: 'rgb(var(--text-parchment-rgb))',
-                  transform: 'rotate(-6deg)',
-                  boxShadow: '0 0 0 1px rgb(var(--vermilion-3-rgb) / 1), 0 1px 4px rgba(0,0,0,0.4)',
-                }}
-                aria-label="新内容"
-              >
-                新
-              </span>
-            )}
-          </div>
-
-          <p className={`leading-snug mt-0.5 ${
-               isLarge ? 'text-xs' :
-               isTall ? 'text-[10px] line-clamp-2' :
-               'text-[10px] line-clamp-1'
-             }`}
-             style={{ color: 'rgb(var(--text-primary-rgb) / 0.85)' }}>
-            {p.desc}
-          </p>
-
-          {/* 预览元素（朝代时间线小图） */}
-          {preview && <div className={isLarge ? 'mt-3' : 'hidden'}>{preview}</div>}
-
-          {/* 进度条 / 占位 */}
-          {hasProgress(visited, total) ? (
-            <div className={isLarge ? 'mt-3' : isTall ? 'mt-1.5' : 'mt-1.5'}>
-              <div className="text-[10px] tabular-nums mb-1 flex justify-between" style={{ color: 'rgb(var(--text-secondary-rgb))' }}>
-                <span>已学 {visited} / {total}</span>
-                <span>{pct}%</span>
-              </div>
-              <div className="relative h-1 bg-ink-700 rounded-full overflow-hidden">
-                <div
-                  className="h-full transition-all duration-700 progress-bar"
-                  style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${accent}80 0%, ${accent} 100%)` }}
-                />
-              </div>
-            </div>
-          ) : (
-            <div className="text-[10px] italic mt-1.5" style={{ color: 'rgb(var(--text-faint-rgb))' }}>
-              — 待启程 —
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* 底部细线 */}
-      <div
-        className="h-px shrink-0"
-        style={{
-          background: `linear-gradient(90deg, transparent 0%, ${accent}55 50%, transparent 100%)`,
-        }}
-        aria-hidden
-      />
-    </button>
-  )
-}
-
-function hasProgress(visited: number, total: number): boolean {
-  return visited > 0 && total > 0
-}
+// C4: 已删除 MotionsitesCard / PathScrollCard / PrimaryPathCard + hasProgress 死代码
+// (FilmstripGallery 是当前唯一在用的板块卡渲染组件)
 
 // ===== 进度总览：朝代点 =====
 // 在进度条下方画一行朝代点（按真实年份位置），已学=绿，未学=灰/朱砂（中国）
@@ -1094,6 +859,8 @@ function FilmstripGallery({
   onOpenThoughts,
   onOpenTechnology,
   onOpenReligion,
+  onOpenMusic,
+  onOpenLearningCenter,
   newPathId,
 }: {
   paths: { id: string; icon: string; title: string; desc: string; color: string; imageKeyword: string; imageUrl?: string }[]
@@ -1105,6 +872,8 @@ function FilmstripGallery({
   onOpenThoughts?: () => void
   onOpenTechnology?: () => void
   onOpenReligion?: () => void
+  onOpenMusic?: () => void
+  onOpenLearningCenter?: () => void
   newPathId?: string
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -1129,9 +898,11 @@ function FilmstripGallery({
   const handleClick = (id: string) => {
     if (id === 'ladder') onEnterLadder()
     else if (id === 'timeline') onOpenEraList()
+    else if (id === 'learningCenter') onOpenLearningCenter?.()
     else if (id === 'allThoughts') onOpenThoughts?.()
     else if (id === 'allTechnology') onOpenTechnology?.()
     else if (id === 'allReligion') onOpenReligion?.()
+    else if (id === 'allMusic') onOpenMusic?.()
     else onEnterPath(id as PathId)
   }
 

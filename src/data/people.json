@@ -41,7 +41,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "qin"
+        "value": "秦朝"
       },
       {
         "label": "主要关系",
@@ -197,7 +197,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "han-west"
+        "value": "西汉"
       },
       {
         "label": "主要关系",
@@ -357,7 +357,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "tang"
+        "value": "唐朝"
       },
       {
         "label": "主要关系",
@@ -514,7 +514,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "tang"
+        "value": "唐朝"
       },
       {
         "label": "主要关系",
@@ -667,7 +667,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "song-north"
+        "value": "北宋"
       },
       {
         "label": "主要关系",
@@ -815,7 +815,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "ming"
+        "value": "明朝"
       },
       {
         "label": "主要关系",
@@ -963,7 +963,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "qing"
+        "value": "清朝"
       },
       {
         "label": "主要关系",
@@ -1119,7 +1119,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "spring-autumn"
+        "value": "春秋战国"
       },
       {
         "label": "主要关系",
@@ -1273,7 +1273,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "spring-autumn、qin"
+        "value": "春秋战国、秦朝"
       },
       {
         "label": "主要关系",
@@ -1433,7 +1433,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "han-west"
+        "value": "西汉"
       },
       {
         "label": "主要关系",
@@ -1600,7 +1600,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "tang"
+        "value": "唐朝"
       },
       {
         "label": "主要关系",
@@ -1763,7 +1763,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "tang"
+        "value": "唐朝"
       },
       {
         "label": "主要关系",
@@ -1914,7 +1914,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "song-north"
+        "value": "北宋"
       },
       {
         "label": "主要关系",
@@ -2056,7 +2056,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "song-south"
+        "value": "南宋"
       },
       {
         "label": "主要关系",
@@ -2199,7 +2199,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "rome-republic"
+        "value": "罗马共和国"
       },
       {
         "label": "主要关系",
@@ -2332,7 +2332,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "rome-empire"
+        "value": "罗马帝国"
       },
       {
         "label": "主要关系",
@@ -2476,7 +2476,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "mongol-empire、yuan"
+        "value": "蒙古帝国、元朝"
       },
       {
         "label": "主要关系",
@@ -2614,7 +2614,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "arab-caliphate"
+        "value": "阿拉伯帝国"
       },
       {
         "label": "主要关系",
@@ -2752,7 +2752,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "byzantine"
+        "value": "拜占庭帝国"
       },
       {
         "label": "主要关系",
@@ -2885,7 +2885,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "italy-rome-republic"
+        "value": "法国"
       },
       {
         "label": "主要关系",
@@ -3041,7 +3041,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "british-empire"
+        "value": "大英帝国"
       },
       {
         "label": "主要关系",
@@ -3197,7 +3197,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "rome-empire"
+        "value": "罗马帝国"
       },
       {
         "label": "主要关系",
@@ -3345,7 +3345,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "ancient-egypt"
+        "value": "古埃及"
       },
       {
         "label": "主要关系",
@@ -3478,7 +3478,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "old-babylonian"
+        "value": "古巴比伦（阿摩利王朝）"
       },
       {
         "label": "主要关系",
@@ -3621,7 +3621,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "ancient-greece、macedon"
+        "value": "古希腊城邦、马其顿王国"
       },
       {
         "label": "主要关系",
@@ -3777,7 +3777,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "spring-autumn"
+        "value": "春秋战国"
       },
       {
         "label": "主要关系",
@@ -3928,7 +3928,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "spring-autumn"
+        "value": "春秋战国"
       },
       {
         "label": "主要关系",
@@ -4087,7 +4087,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "spring-autumn"
+        "value": "春秋战国"
       },
       {
         "label": "主要关系",
@@ -4233,7 +4233,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "spring-autumn"
+        "value": "春秋战国"
       },
       {
         "label": "主要关系",
@@ -4381,7 +4381,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "han-west"
+        "value": "西汉"
       },
       {
         "label": "主要关系",
@@ -4529,7 +4529,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "three-kingdoms"
+        "value": "三国"
       },
       {
         "label": "主要关系",
@@ -4667,7 +4667,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "song-south"
+        "value": "南宋"
       },
       {
         "label": "主要关系",
@@ -4816,7 +4816,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "song-south、yuan"
+        "value": "南宋、元朝"
       },
       {
         "label": "主要关系",
@@ -4960,7 +4960,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "ming、qing"
+        "value": "明朝、清朝"
       },
       {
         "label": "主要关系",
@@ -5103,7 +5103,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "ming"
+        "value": "明朝"
       },
       {
         "label": "主要关系",
@@ -5255,7 +5255,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "song-north"
+        "value": "北宋"
       },
       {
         "label": "主要关系",
@@ -5406,7 +5406,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "spring-autumn"
+        "value": ""
       },
       {
         "label": "主要关系",
@@ -5552,7 +5552,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "arab-caliphate"
+        "value": "阿拉伯帝国"
       },
       {
         "label": "主要关系",
@@ -5693,7 +5693,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "rome-empire"
+        "value": "罗马帝国"
       },
       {
         "label": "主要关系",
@@ -5841,7 +5841,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "ming"
+        "value": "明朝"
       },
       {
         "label": "主要关系",
@@ -5998,7 +5998,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "spain"
+        "value": "西班牙"
       },
       {
         "label": "主要关系",
@@ -6136,7 +6136,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "spain"
+        "value": "西班牙"
       },
       {
         "label": "主要关系",
@@ -6283,7 +6283,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "italy-rome-republic"
+        "value": "意大利共和国/王国"
       },
       {
         "label": "主要关系",
@@ -6431,7 +6431,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "british-empire"
+        "value": "大英帝国"
       },
       {
         "label": "主要关系",
@@ -6584,7 +6584,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "prussia、colonial-america"
+        "value": "普鲁士、美国"
       },
       {
         "label": "主要关系",
@@ -6732,7 +6732,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "prussia"
+        "value": "神圣罗马帝国"
       },
       {
         "label": "主要关系",
@@ -6879,7 +6879,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "colonial-america"
+        "value": "美国"
       },
       {
         "label": "主要关系",
@@ -7032,7 +7032,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "colonial-america"
+        "value": "美国"
       },
       {
         "label": "主要关系",
@@ -7180,7 +7180,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "prussia"
+        "value": "普鲁士"
       },
       {
         "label": "主要关系",
@@ -7330,7 +7330,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "ancient-greece"
+        "value": "古希腊城邦"
       },
       {
         "label": "主要关系",
@@ -7496,7 +7496,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "ancient-greece"
+        "value": "古希腊城邦"
       },
       {
         "label": "主要关系",
@@ -7664,7 +7664,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "ancient-greece、macedon"
+        "value": "古希腊城邦、马其顿王国"
       },
       {
         "label": "主要关系",
@@ -7816,7 +7816,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "ancient-greece"
+        "value": "古希腊城邦"
       },
       {
         "label": "主要关系",
@@ -7966,7 +7966,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "british-empire"
+        "value": "大英帝国"
       },
       {
         "label": "主要关系",
@@ -8119,7 +8119,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "italy-rome-republic"
+        "value": "意大利共和国/王国"
       },
       {
         "label": "主要关系",
@@ -8268,7 +8268,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "netherlands"
+        "value": "荷兰"
       },
       {
         "label": "主要关系",
@@ -8406,7 +8406,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "tang"
+        "value": "唐朝"
       },
       {
         "label": "主要关系",
@@ -8559,7 +8559,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "song-south"
+        "value": "南宋"
       },
       {
         "label": "主要关系",
@@ -8707,7 +8707,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "tang"
+        "value": "唐朝"
       },
       {
         "label": "主要关系",
@@ -8860,7 +8860,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "spring-autumn"
+        "value": "春秋战国"
       },
       {
         "label": "主要关系",
@@ -9007,7 +9007,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "three-kingdoms"
+        "value": "三国"
       },
       {
         "label": "主要关系",
@@ -9150,7 +9150,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "song-north"
+        "value": "北宋"
       },
       {
         "label": "主要关系",
@@ -9298,7 +9298,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "spring-autumn"
+        "value": "春秋战国"
       },
       {
         "label": "主要关系",
@@ -9441,7 +9441,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "tang"
+        "value": "唐朝"
       },
       {
         "label": "主要关系",
@@ -9587,7 +9587,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "song-north"
+        "value": "北宋"
       },
       {
         "label": "主要关系",
@@ -9730,7 +9730,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "han-east"
+        "value": "东汉"
       },
       {
         "label": "主要关系",
@@ -9868,7 +9868,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "southern-northern"
+        "value": "南北朝"
       },
       {
         "label": "主要关系",
@@ -10006,7 +10006,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "song-north"
+        "value": "北宋"
       },
       {
         "label": "主要关系",
@@ -10148,7 +10148,7 @@
       },
       {
         "label": "所属朝代/文明",
-        "value": "han-east"
+        "value": "东汉"
       },
       {
         "label": "主要关系",

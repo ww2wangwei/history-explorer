@@ -2856,7 +2856,7 @@
     "id": "p-napoleon",
     "name": "拿破仑",
     "eraIds": [
-      "italy-rome-republic"
+      "france"
     ],
     "role": "法兰西第一帝国皇帝",
     "category": "military",
@@ -5373,9 +5373,7 @@
   {
     "id": "p-sakyamuni",
     "name": "释迦牟尼",
-    "eraIds": [
-      "spring-autumn"
-    ],
+    "eraIds": [],
     "role": "佛教创始人",
     "category": "religious",
     "birthYear": -563,
@@ -6705,7 +6703,7 @@
     "id": "p-gutenberg",
     "name": "古腾堡",
     "eraIds": [
-      "prussia"
+      "holy-roman"
     ],
     "role": "发明家 / 金属活字印刷术",
     "category": "reformer",

@@ -416,9 +416,11 @@ export default function FigureRelationshipGraph({ focusFigureId, onClose, onSwit
 
   // 统计各关系类型数量（图例用）
   const typeCounts: Record<RelationType, number> = {
-    mentor: 0, rival: 0, successor: 0, contemporary: 0, family: 0,
+    mentor: 0, rival: 0, successor: 0, contemporary: 0, family: 0, subject: 0,
   }
   links.forEach(l => { typeCounts[l.type] = (typeCounts[l.type] ?? 0) + 1 })
+  // 只展示当前图中实际存在的类型（避免空类型干扰）
+  const presentTypes = (Object.keys(RELATION_STYLE) as RelationType[]).filter(t => typeCounts[t] > 0)
 
   return (
     <div
@@ -452,21 +454,25 @@ export default function FigureRelationshipGraph({ focusFigureId, onClose, onSwit
           </button>
         </div>
 
-        {/* 图例（左下） */}
+        {/* 图例（左下） — 只展示当前图中实际存在的类型 */}
         <div className="absolute bottom-3 left-3 z-20 bg-ink-800/90 backdrop-blur border border-ink-600 rounded-lg px-3 py-2 text-xs space-y-1">
           <div className="text-ink-300 uppercase tracking-wider mb-1">关系类型</div>
-          {(Object.keys(RELATION_STYLE) as RelationType[]).map(t => (
-            <div key={t} className="flex items-center gap-2 text-parchment-50">
-              <svg width="20" height="6">
-                <line x1="0" y1="3" x2="20" y2="3"
-                  stroke={RELATION_STYLE[t].color}
-                  strokeWidth="2"
-                  strokeDasharray={RELATION_STYLE[t].dash} />
-              </svg>
-              <span>{RELATION_STYLE[t].label}</span>
-              <span className="text-ink-300">({typeCounts[t]})</span>
-            </div>
-          ))}
+          {presentTypes.length === 0 ? (
+            <div className="text-ink-400 italic">暂无关系</div>
+          ) : (
+            presentTypes.map(t => (
+              <div key={t} className="flex items-center gap-2 text-parchment-50">
+                <svg width="20" height="6">
+                  <line x1="0" y1="3" x2="20" y2="3"
+                    stroke={RELATION_STYLE[t].color}
+                    strokeWidth="2"
+                    strokeDasharray={RELATION_STYLE[t].dash} />
+                </svg>
+                <span>{RELATION_STYLE[t].label}</span>
+                <span className="text-ink-300">({typeCounts[t]})</span>
+              </div>
+            ))
+          )}
         </div>
 
         {/* SVG 图 */}

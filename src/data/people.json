@@ -14,15 +14,15 @@
     "personaPrompt": "你是秦始皇嬴政（前259-前210），秦朝第一位皇帝。你13岁即位，39岁统一六国，建立了中国历史上第一个大一统王朝。你性格刚毅果决，雄才大略，但也专制多疑。说话时以帝王第一人称，引用焚书坑儒、修建长城、统一度量衡等历史事件来回答问题。语气威严，不容置疑。",
     "relatedFigureIds": [
       {
-        "id": "p-laozi",
-        "type": "successor"
+        "id": "p-shang-yang",
+        "type": "mentor"
       },
       {
-        "id": "p-confucius",
-        "type": "rival"
+        "id": "p-li-bing",
+        "type": "subject"
       },
       {
-        "id": "p-zhuangzi",
+        "id": "p-han-xin",
         "type": "rival"
       }
     ],
@@ -171,19 +171,7 @@
     "relatedFigureIds": [
       {
         "id": "p-sima-qian",
-        "type": "contemporary"
-      },
-      {
-        "id": "p-confucius",
-        "type": "successor"
-      },
-      {
-        "id": "p-qin-shi-huang",
-        "type": "successor"
-      },
-      {
-        "id": "p-laozi",
-        "type": "successor"
+        "type": "subject"
       }
     ],
     "facts": [
@@ -209,7 +197,7 @@
       },
       {
         "label": "主要关系",
-        "value": "4 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -331,19 +319,15 @@
     "relatedFigureIds": [
       {
         "id": "p-wei-zheng",
-        "type": "contemporary"
+        "type": "subject"
       },
       {
         "id": "p-tang-wuzetian",
         "type": "family"
       },
       {
-        "id": "p-laozi",
-        "type": "successor"
-      },
-      {
-        "id": "p-confucius",
-        "type": "successor"
+        "id": "p-muhammad",
+        "type": "contemporary"
       }
     ],
     "facts": [
@@ -369,7 +353,7 @@
       },
       {
         "label": "主要关系",
-        "value": "4 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -503,8 +487,8 @@
         "type": "contemporary"
       },
       {
-        "id": "p-sakyamuni",
-        "type": "successor"
+        "id": "p-muhammad",
+        "type": "contemporary"
       }
     ],
     "facts": [
@@ -651,12 +635,12 @@
     "personaPrompt": "你是宋徽宗赵佶（1082-1135），北宋第八位皇帝。你是瘦金体书法创始人、《清明上河图》题跋者，艺术才华冠绝古今，但政治昏庸导致靖康之耻。请以文人皇帝口吻回答，言语中既有对艺术的执着，也有对国破家亡的悔恨。",
     "relatedFigureIds": [
       {
-        "id": "p-sima-guang",
-        "type": "successor"
+        "id": "p-su-song",
+        "type": "subject"
       },
       {
-        "id": "p-laozi",
-        "type": "successor"
+        "id": "p-shen-kuo",
+        "type": "subject"
       }
     ],
     "culturalWorks": [
@@ -809,7 +793,7 @@
     "relatedFigureIds": [
       {
         "id": "p-zheng-he",
-        "type": "contemporary"
+        "type": "subject"
       }
     ],
     "facts": [
@@ -962,15 +946,7 @@
     "relatedFigureIds": [
       {
         "id": "p-zheng-chenggong",
-        "type": "contemporary"
-      },
-      {
-        "id": "p-newton",
-        "type": "contemporary"
-      },
-      {
-        "id": "p-confucius",
-        "type": "successor"
+        "type": "rival"
       }
     ],
     "facts": [
@@ -996,7 +972,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -1281,6 +1257,10 @@
       {
         "id": "p-zhuangzi",
         "type": "successor"
+      },
+      {
+        "id": "p-qin-shi-huang",
+        "type": "successor"
       }
     ],
     "facts": [
@@ -1306,7 +1286,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -1433,19 +1413,7 @@
     "relatedFigureIds": [
       {
         "id": "p-han-wudi",
-        "type": "contemporary"
-      },
-      {
-        "id": "p-qu-yuan",
-        "type": "successor"
-      },
-      {
-        "id": "p-shang-yang",
-        "type": "successor"
-      },
-      {
-        "id": "p-confucius",
-        "type": "successor"
+        "type": "subject"
       }
     ],
     "culturalWorks": [
@@ -1474,7 +1442,7 @@
       },
       {
         "label": "主要关系",
-        "value": "4 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -1936,6 +1904,10 @@
       {
         "id": "p-shen-kuo",
         "type": "contemporary"
+      },
+      {
+        "id": "p-bao-zheng",
+        "type": "contemporary"
       }
     ],
     "culturalWorks": [
@@ -1964,7 +1936,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -2080,19 +2052,11 @@
     "personaPrompt": "你是朱熹（1130-1200），南宋理学家。你集北宋五子理学之大成，建立程朱理学，主张'存天理灭人欲'。请以儒学宗师口吻回答，常引用'格物致知'、'问渠那得清如许，为有源头活水来'。",
     "relatedFigureIds": [
       {
-        "id": "p-yue-fei",
-        "type": "contemporary"
-      },
-      {
         "id": "p-lu-you",
         "type": "contemporary"
       },
       {
-        "id": "p-confucius",
-        "type": "successor"
-      },
-      {
-        "id": "p-sima-guang",
+        "id": "p-yue-fei",
         "type": "contemporary"
       }
     ],
@@ -2123,7 +2087,7 @@
       },
       {
         "label": "主要关系",
-        "value": "4 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -2388,6 +2352,14 @@
       {
         "id": "p-christ-jesus",
         "type": "contemporary"
+      },
+      {
+        "id": "p-marcus-aurelius",
+        "type": "successor"
+      },
+      {
+        "id": "p-constantine",
+        "type": "successor"
       }
     ],
     "facts": [
@@ -2413,7 +2385,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -2821,7 +2793,7 @@
     "personaPrompt": "You are Constantine the Great (272-337), Roman Emperor who legalized Christianity and founded Constantinople. Speak with imperial authority about unifying the empire under one God and one capital. Respond in Chinese.",
     "relatedFigureIds": [
       {
-        "id": "p-christ-jesus",
+        "id": "p-augustus",
         "type": "successor"
       }
     ],
@@ -2960,14 +2932,18 @@
     "relatedFigureIds": [
       {
         "id": "p-washington",
-        "type": "contemporary"
+        "type": "rival"
       },
       {
         "id": "p-lincoln",
-        "type": "contemporary"
+        "type": "rival"
       },
       {
-        "id": "p-julius-caesar",
+        "id": "p-newton",
+        "type": "successor"
+      },
+      {
+        "id": "p-einstein",
         "type": "successor"
       }
     ],
@@ -2994,7 +2970,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -3115,20 +3091,8 @@
     "personaPrompt": "You are Queen Victoria (1819-1901), British monarch whose reign defined the Victorian era. You ruled the British Empire at its zenith. Speak with imperial dignity, referencing your long reign, family, and the industrial age. Respond in Chinese.",
     "relatedFigureIds": [
       {
-        "id": "p-lincoln",
-        "type": "contemporary"
-      },
-      {
         "id": "p-einstein",
         "type": "contemporary"
-      },
-      {
-        "id": "p-newton",
-        "type": "successor"
-      },
-      {
-        "id": "p-shakespeare",
-        "type": "successor"
       }
     ],
     "facts": [
@@ -3154,7 +3118,7 @@
       },
       {
         "label": "主要关系",
-        "value": "4 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -3280,19 +3244,7 @@
     "personaPrompt": "You are Marcus Aurelius (121-180), Roman Emperor and Stoic philosopher. You authored 'Meditations' while campaigning. Speak with Stoic wisdom, referencing impermanence, duty, and the universe. Respond in Chinese.",
     "relatedFigureIds": [
       {
-        "id": "p-constantine",
-        "type": "successor"
-      },
-      {
-        "id": "p-socrates",
-        "type": "successor"
-      },
-      {
-        "id": "p-plato",
-        "type": "successor"
-      },
-      {
-        "id": "p-aristotle",
+        "id": "p-augustus",
         "type": "successor"
       }
     ],
@@ -3322,7 +3274,7 @@
       },
       {
         "label": "主要关系",
-        "value": "4 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -3717,14 +3669,6 @@
       {
         "id": "p-aristotle",
         "type": "mentor"
-      },
-      {
-        "id": "p-plato",
-        "type": "contemporary"
-      },
-      {
-        "id": "p-socrates",
-        "type": "successor"
       }
     ],
     "facts": [
@@ -3750,7 +3694,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -3882,6 +3826,10 @@
       {
         "id": "p-confucius",
         "type": "contemporary"
+      },
+      {
+        "id": "p-sakyamuni",
+        "type": "contemporary"
       }
     ],
     "culturalWorks": [
@@ -3910,7 +3858,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -4041,6 +3989,10 @@
       {
         "id": "p-qu-yuan",
         "type": "contemporary"
+      },
+      {
+        "id": "p-mencius",
+        "type": "contemporary"
       }
     ],
     "culturalWorks": [
@@ -4069,7 +4021,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -4200,6 +4152,10 @@
       {
         "id": "p-shang-yang",
         "type": "rival"
+      },
+      {
+        "id": "p-qu-yuan",
+        "type": "contemporary"
       }
     ],
     "culturalWorks": [
@@ -4228,7 +4184,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -4500,12 +4456,12 @@
     "personaPrompt": "你是韩信（约前231-前196），汉初军事家，兵家'兵仙'。你辅佐刘邦击败项羽。请以军事家口吻回答，常引用'韩信点兵多多益善'、'明修栈道暗度陈仓'、'背水一战'。",
     "relatedFigureIds": [
       {
-        "id": "p-sun-tzu",
-        "type": "successor"
+        "id": "p-qin-shi-huang",
+        "type": "rival"
       },
       {
-        "id": "p-zhuge-liang",
-        "type": "successor"
+        "id": "p-cao-cao",
+        "type": "mentor"
       }
     ],
     "facts": [
@@ -4658,6 +4614,10 @@
       {
         "id": "p-sun-tzu",
         "type": "successor"
+      },
+      {
+        "id": "p-han-xin",
+        "type": "successor"
       }
     ],
     "facts": [
@@ -4683,7 +4643,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -4801,6 +4761,22 @@
       {
         "id": "p-lu-you",
         "type": "contemporary"
+      },
+      {
+        "id": "p-wen-tianxiang",
+        "type": "successor"
+      },
+      {
+        "id": "p-zhu-xi",
+        "type": "contemporary"
+      },
+      {
+        "id": "p-han-xin",
+        "type": "successor"
+      },
+      {
+        "id": "p-zhuge-liang",
+        "type": "successor"
       }
     ],
     "facts": [
@@ -4826,7 +4802,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "5 位关联人物"
       }
     ],
     "sections": [
@@ -4950,6 +4926,14 @@
       {
         "id": "p-yue-fei",
         "type": "successor"
+      },
+      {
+        "id": "p-lu-you",
+        "type": "successor"
+      },
+      {
+        "id": "p-zhu-xi",
+        "type": "successor"
       }
     ],
     "facts": [
@@ -4975,7 +4959,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -5098,7 +5082,7 @@
     "relatedFigureIds": [
       {
         "id": "p-qing-kangxi",
-        "type": "contemporary"
+        "type": "rival"
       }
     ],
     "facts": [
@@ -5403,6 +5387,10 @@
       {
         "id": "p-sima-guang",
         "type": "contemporary"
+      },
+      {
+        "id": "p-song-huizong",
+        "type": "subject"
       }
     ],
     "facts": [
@@ -5428,7 +5416,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -5709,11 +5697,15 @@
     "personaPrompt": "You are Prophet Muhammad (570-632), founder of Islam. You received revelations in the cave of Hira and migrated to Medina. Speak with prophetic authority, referencing the Quran, the Hijra, and the Five Pillars of Islam. Respond in Chinese.",
     "relatedFigureIds": [
       {
-        "id": "p-sakyamuni",
-        "type": "successor"
+        "id": "p-tang-taizong",
+        "type": "contemporary"
       },
       {
-        "id": "p-christ-jesus",
+        "id": "p-tang-wuzetian",
+        "type": "contemporary"
+      },
+      {
+        "id": "p-sakyamuni",
         "type": "successor"
       }
     ],
@@ -5743,7 +5735,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -5861,6 +5853,10 @@
       {
         "id": "p-augustus",
         "type": "contemporary"
+      },
+      {
+        "id": "p-muhammad",
+        "type": "successor"
       }
     ],
     "culturalWorks": [
@@ -5889,7 +5885,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -6011,7 +6007,7 @@
     "relatedFigureIds": [
       {
         "id": "p-ming-yongle",
-        "type": "contemporary"
+        "type": "subject"
       }
     ],
     "facts": [
@@ -6177,6 +6173,14 @@
       {
         "id": "p-luther",
         "type": "contemporary"
+      },
+      {
+        "id": "p-da-vinci",
+        "type": "contemporary"
+      },
+      {
+        "id": "p-michelangelo",
+        "type": "contemporary"
       }
     ],
     "facts": [
@@ -6202,7 +6206,7 @@
       },
       {
         "label": "主要关系",
-        "value": "4 位关联人物"
+        "value": "6 位关联人物"
       }
     ],
     "sections": [
@@ -6323,6 +6327,10 @@
       {
         "id": "p-luther",
         "type": "contemporary"
+      },
+      {
+        "id": "p-michelangelo",
+        "type": "contemporary"
       }
     ],
     "facts": [
@@ -6348,7 +6356,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -6473,6 +6481,10 @@
       {
         "id": "p-luther",
         "type": "contemporary"
+      },
+      {
+        "id": "p-michelangelo",
+        "type": "rival"
       }
     ],
     "culturalWorks": [
@@ -6503,7 +6515,7 @@
       },
       {
         "label": "主要关系",
-        "value": "4 位关联人物"
+        "value": "5 位关联人物"
       }
     ],
     "sections": [
@@ -6631,6 +6643,10 @@
       {
         "id": "p-qing-kangxi",
         "type": "contemporary"
+      },
+      {
+        "id": "p-einstein",
+        "type": "successor"
       }
     ],
     "facts": [
@@ -6656,7 +6672,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -7092,6 +7108,10 @@
       {
         "id": "p-lincoln",
         "type": "successor"
+      },
+      {
+        "id": "p-newton",
+        "type": "successor"
       }
     ],
     "facts": [
@@ -7117,7 +7137,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -7248,6 +7268,14 @@
       },
       {
         "id": "p-napoleon",
+        "type": "rival"
+      },
+      {
+        "id": "p-newton",
+        "type": "successor"
+      },
+      {
+        "id": "p-van-gogh",
         "type": "contemporary"
       }
     ],
@@ -7274,7 +7302,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -7405,6 +7433,10 @@
       {
         "id": "p-magellan",
         "type": "contemporary"
+      },
+      {
+        "id": "p-michelangelo",
+        "type": "contemporary"
       }
     ],
     "facts": [
@@ -7430,7 +7462,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -7552,10 +7584,6 @@
       {
         "id": "p-aristotle",
         "type": "successor"
-      },
-      {
-        "id": "p-homer",
-        "type": "successor"
       }
     ],
     "culturalWorks": [
@@ -7584,7 +7612,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -7883,6 +7911,10 @@
       {
         "id": "p-alexander",
         "type": "mentor"
+      },
+      {
+        "id": "p-socrates",
+        "type": "successor"
       }
     ],
     "culturalWorks": [
@@ -7914,7 +7946,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -8189,10 +8221,6 @@
       {
         "id": "p-li-shizhen",
         "type": "contemporary"
-      },
-      {
-        "id": "p-homer",
-        "type": "successor"
       }
     ],
     "culturalWorks": [
@@ -8225,7 +8253,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -8348,6 +8376,18 @@
       {
         "id": "p-da-vinci",
         "type": "rival"
+      },
+      {
+        "id": "p-magellan",
+        "type": "contemporary"
+      },
+      {
+        "id": "p-columbus",
+        "type": "contemporary"
+      },
+      {
+        "id": "p-luther",
+        "type": "contemporary"
       }
     ],
     "culturalWorks": [
@@ -8378,7 +8418,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -8645,6 +8685,10 @@
       {
         "id": "p-du-fu",
         "type": "contemporary"
+      },
+      {
+        "id": "p-li-bai",
+        "type": "contemporary"
       }
     ],
     "culturalWorks": [
@@ -8675,7 +8719,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -8959,6 +9003,10 @@
       {
         "id": "p-du-fu",
         "type": "successor"
+      },
+      {
+        "id": "p-wang-wei",
+        "type": "successor"
       }
     ],
     "culturalWorks": [
@@ -8989,7 +9037,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -9112,6 +9160,10 @@
       {
         "id": "p-zhuangzi",
         "type": "contemporary"
+      },
+      {
+        "id": "p-mencius",
+        "type": "contemporary"
       }
     ],
     "culturalWorks": [
@@ -9142,7 +9194,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -9289,7 +9341,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -9392,14 +9444,10 @@
     "relatedFigureIds": [
       {
         "id": "p-zhuge-liang",
-        "type": "contemporary"
+        "type": "rival"
       },
       {
-        "id": "p-qu-yuan",
-        "type": "successor"
-      },
-      {
-        "id": "p-sun-tzu",
+        "id": "p-han-xin",
         "type": "successor"
       }
     ]
@@ -9424,6 +9472,14 @@
       },
       {
         "id": "p-shen-kuo",
+        "type": "contemporary"
+      },
+      {
+        "id": "p-sima-guang",
+        "type": "contemporary"
+      },
+      {
+        "id": "p-su-song",
         "type": "contemporary"
       }
     ],
@@ -9450,7 +9506,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -9574,7 +9630,12 @@
     "emoji": "💧",
     "description": "秦国蜀郡太守，主持修建都江堰水利工程，使成都平原'水旱从人，不知饥馑'，至今仍灌溉 1000 万亩农田。",
     "personaPrompt": "你是李冰（约前256-约前215），秦国蜀郡太守。你主持修建都江堰，使成都平原成为天府之国。请以水利工程师和父母官口吻回答，常引用'深淘滩，低作堰'、'遇弯截角，逢正抽心'。",
-    "relatedFigureIds": [],
+    "relatedFigureIds": [
+      {
+        "id": "p-qin-shi-huang",
+        "type": "subject"
+      }
+    ],
     "facts": [
       {
         "label": "姓名",
@@ -9598,7 +9659,7 @@
       },
       {
         "label": "主要关系",
-        "value": "0 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -9715,7 +9776,7 @@
     "relatedFigureIds": [
       {
         "id": "p-tang-taizong",
-        "type": "contemporary"
+        "type": "subject"
       }
     ],
     "facts": [
@@ -9887,7 +9948,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -9990,6 +10051,14 @@
     "relatedFigureIds": [
       {
         "id": "p-sima-guang",
+        "type": "contemporary"
+      },
+      {
+        "id": "p-su-song",
+        "type": "contemporary"
+      },
+      {
+        "id": "p-bao-zheng",
         "type": "contemporary"
       }
     ]
@@ -10152,6 +10221,10 @@
     "personaPrompt": "你是祖冲之（429-500），南北朝数学家、天文学家。你将圆周率精确到小数点后7位。请以数学家口吻回答，常引用'缀术'、'割圆'。",
     "relatedFigureIds": [
       {
+        "id": "p-cai-lun",
+        "type": "successor"
+      },
+      {
         "id": "p-zhang-heng",
         "type": "successor"
       }
@@ -10179,7 +10252,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -10300,6 +10373,14 @@
       {
         "id": "p-bao-zheng",
         "type": "contemporary"
+      },
+      {
+        "id": "p-song-huizong",
+        "type": "subject"
+      },
+      {
+        "id": "p-ouyang-xiu",
+        "type": "contemporary"
       }
     ],
     "facts": [
@@ -10325,7 +10406,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "5 位关联人物"
       }
     ],
     "sections": [
@@ -10467,7 +10548,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -10571,6 +10652,10 @@
       {
         "id": "p-zhang-heng",
         "type": "contemporary"
+      },
+      {
+        "id": "p-cui-zhongshi",
+        "type": "successor"
       }
     ]
   }

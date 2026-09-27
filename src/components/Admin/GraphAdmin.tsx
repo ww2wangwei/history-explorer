@@ -15,7 +15,7 @@ import { useAdminStore } from '@/store/useAdminStore'
 import { getMergedPeople } from '@/utils/adminData'
 import type { HistoricalFigure } from '@/types'
 
-type RelationType = 'mentor' | 'rival' | 'successor' | 'contemporary' | 'family'
+type RelationType = 'mentor' | 'rival' | 'successor' | 'contemporary' | 'family' | 'subject'
 
 const RELATION_STYLE: Record<RelationType, { color: string; label: string; icon: string }> = {
   mentor:       { color: '#5b9bc8', label: '师承', icon: '👨‍🏫' },
@@ -23,6 +23,7 @@ const RELATION_STYLE: Record<RelationType, { color: string; label: string; icon:
   successor:    { color: '#5bc89a', label: '传承', icon: '👑' },
   contemporary: { color: '#8a8a8a', label: '同代', icon: '🤝' },
   family:       { color: '#9b7eb6', label: '家族', icon: '👪' },
+  subject:      { color: '#c8a85b', label: '君臣', icon: '🏛️' },
 }
 
 const WIDTH = 1100

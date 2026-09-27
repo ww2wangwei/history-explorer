@@ -53,7 +53,7 @@ export interface HistoricalFigure {
   emoji?: string;                     // 头像 emoji（用于关系图谱节点）
   description: string;                // 简介
   personaPrompt?: string;             // AI 角色扮演 system prompt
-  relatedFigureIds?: Array<{ id: string; type: 'rival' | 'mentor' | 'successor' | 'contemporary' | 'family' }>; // 人物关系
+  relatedFigureIds?: Array<{ id: string; type: 'rival' | 'mentor' | 'successor' | 'contemporary' | 'family' | 'subject' }>; // 人物关系
   /** 代表作品（思想家/文学家/宗教人物用） */
   culturalWorks?: string[];
 }

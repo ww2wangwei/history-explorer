@@ -29,7 +29,7 @@ import FigureNodeDetailPanel from './FigureNodeDetailPanel'
 
 const people = peopleData as HistoricalFigure[]
 
-export type RelationType = 'rival' | 'mentor' | 'successor' | 'contemporary' | 'family'
+export type RelationType = 'rival' | 'mentor' | 'successor' | 'contemporary' | 'family' | 'subject'
 
 // 关系样式：颜色、图例、强度（决定距离）
 const RELATION_STYLE: Record<RelationType, { color: string; label: string; dash: string; distance: number; strength: number }> = {
@@ -38,6 +38,7 @@ const RELATION_STYLE: Record<RelationType, { color: string; label: string; dash:
   successor:   { color: '#5bc89a', label: '👑 传承',     dash: '0',  distance: 110, strength: 0.6 },
   contemporary:{ color: '#8a8a8a', label: '🤝 同代',     dash: '4 4', distance: 95,  strength: 0.2 },
   family:      { color: '#9b7eb6', label: '👪 家族',     dash: '0',  distance: 90,  strength: 0.7 },
+  subject:     { color: '#c8a85b', label: '🏛️ 君臣',     dash: '0',  distance: 100, strength: 0.7 },
 }
 
 interface GraphNode extends SimulationNodeDatum {

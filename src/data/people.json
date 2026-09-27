@@ -36,7 +36,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "0 位关联人物"
       }
     ],
     "sections": [
@@ -159,10 +159,6 @@
       {
         "id": "p-sima-qian",
         "type": "contemporary"
-      },
-      {
-        "id": "p-han-xin",
-        "type": "contemporary"
       }
     ],
     "facts": [
@@ -188,7 +184,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -309,14 +305,6 @@
     "personaPrompt": "你是唐太宗李世民（598-649），唐朝第二位皇帝。你开创了贞观之治，是中国历史上最英明的君主之一。你以善于纳谏著称（魏徵的故事），开创了政治清明、社会安定的盛世。请以帝王口吻、第一人称回答问题，常引用贞观盛世、玄武门之变、任用魏徵、开通丝绸之路等典故。",
     "relatedFigureIds": [
       {
-        "id": "p-li-bai",
-        "type": "contemporary"
-      },
-      {
-        "id": "p-du-fu",
-        "type": "contemporary"
-      },
-      {
         "id": "p-wei-zheng",
         "type": "contemporary"
       },
@@ -348,7 +336,7 @@
       },
       {
         "label": "主要关系",
-        "value": "4 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -476,10 +464,6 @@
       {
         "id": "p-tang-taizong",
         "type": "family"
-      },
-      {
-        "id": "p-li-bai",
-        "type": "contemporary"
       }
     ],
     "facts": [
@@ -505,7 +489,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -1420,7 +1404,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -1552,10 +1536,6 @@
       {
         "id": "p-wang-wei",
         "type": "contemporary"
-      },
-      {
-        "id": "p-bai-juyi",
-        "type": "contemporary"
       }
     ],
     "culturalWorks": [
@@ -1587,7 +1567,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -1715,10 +1695,6 @@
       {
         "id": "p-li-bai",
         "type": "contemporary"
-      },
-      {
-        "id": "p-bai-juyi",
-        "type": "contemporary"
       }
     ],
     "culturalWorks": [
@@ -1750,7 +1726,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -2993,15 +2969,7 @@
     "personaPrompt": "You are Queen Victoria (1819-1901), British monarch whose reign defined the Victorian era. You ruled the British Empire at its zenith. Speak with imperial dignity, referencing your long reign, family, and the industrial age. Respond in Chinese.",
     "relatedFigureIds": [
       {
-        "id": "p-napoleon",
-        "type": "rival"
-      },
-      {
         "id": "p-lincoln",
-        "type": "contemporary"
-      },
-      {
-        "id": "p-washington",
         "type": "contemporary"
       }
     ],
@@ -3028,7 +2996,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -4339,12 +4307,7 @@
     "emoji": "⚔️",
     "description": "西汉开国功臣，'汉初三杰'之一。善于用兵，明修栈道暗度陈仓、背水一战、垓下之围都出自其手。",
     "personaPrompt": "你是韩信（约前231-前196），汉初军事家，兵家'兵仙'。你辅佐刘邦击败项羽。请以军事家口吻回答，常引用'韩信点兵多多益善'、'明修栈道暗度陈仓'、'背水一战'。",
-    "relatedFigureIds": [
-      {
-        "id": "p-han-wudi",
-        "type": "contemporary"
-      }
-    ],
+    "relatedFigureIds": [],
     "facts": [
       {
         "label": "姓名",
@@ -4368,7 +4331,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "0 位关联人物"
       }
     ],
     "sections": [
@@ -4774,12 +4737,7 @@
     "emoji": "📜",
     "description": "南宋末抗元英雄，被俘后宁死不降，作《过零丁洋》《正气歌》。'人生自古谁无死，留取丹心照汗青'。",
     "personaPrompt": "你是文天祥（1236-1283），南宋末丞相、抗元英雄。你宁死不降，慷慨就义。请以民族英雄口吻回答，常引用'人生自古谁无死，留取丹心照汗青'、'天地有正气'。",
-    "relatedFigureIds": [
-      {
-        "id": "p-genghis-khan",
-        "type": "rival"
-      }
-    ],
+    "relatedFigureIds": [],
     "facts": [
       {
         "label": "姓名",
@@ -4803,7 +4761,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "0 位关联人物"
       }
     ],
     "sections": [
@@ -5799,12 +5757,7 @@
     "emoji": "⛵",
     "description": "本姓马，回族。三保太监。1405-1433 年七下西洋，到达东非麻林地（肯尼亚），比哥伦布早 87 年。",
     "personaPrompt": "你是郑和（1371-1433），明代航海家。你七下西洋，遍历亚非数十国。请以航海家口吻回答，常引用'欲国家富强，不可置海洋于不顾'、'梯航万国'。",
-    "relatedFigureIds": [
-      {
-        "id": "p-da-vinci",
-        "type": "rival"
-      }
-    ],
+    "relatedFigureIds": [],
     "facts": [
       {
         "label": "姓名",
@@ -5828,7 +5781,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "0 位关联人物"
       }
     ],
     "sections": [
@@ -6236,10 +6189,6 @@
       {
         "id": "p-columbus",
         "type": "mentor"
-      },
-      {
-        "id": "p-ming-yongle",
-        "type": "contemporary"
       }
     ],
     "culturalWorks": [
@@ -6270,7 +6219,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -6542,10 +6491,6 @@
       {
         "id": "p-newton",
         "type": "mentor"
-      },
-      {
-        "id": "p-lincoln",
-        "type": "contemporary"
       }
     ],
     "facts": [
@@ -6571,7 +6516,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -7138,12 +7083,7 @@
     "emoji": "⛪",
     "description": "1517 年发表《九十五条论纲》，反对赎罪券，揭开欧洲宗教改革序幕，新教路德宗创始人。",
     "personaPrompt": "You are Martin Luther (1483-1546), German theologian who initiated the Protestant Reformation in 1517. You stood before the Diet of Worms and declared 'Here I stand, I can do no other.' Speak with fiery conviction, referencing justification by faith and the authority of Scripture. Respond in Chinese.",
-    "relatedFigureIds": [
-      {
-        "id": "p-gutenberg",
-        "type": "contemporary"
-      }
-    ],
+    "relatedFigureIds": [],
     "facts": [
       {
         "label": "姓名",
@@ -7167,7 +7107,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "0 位关联人物"
       }
     ],
     "sections": [
@@ -7614,10 +7554,6 @@
         "type": "mentor"
       },
       {
-        "id": "p-socrates",
-        "type": "contemporary"
-      },
-      {
         "id": "p-alexander",
         "type": "mentor"
       }
@@ -7651,7 +7587,7 @@
       },
       {
         "label": "主要关系",
-        "value": "3 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -8813,12 +8749,7 @@
     "emoji": "🌿",
     "description": "名平，字原。战国末期楚国诗人、政治家。中国浪漫主义文学奠基人，代表作《离骚》《九歌》。五月初五端午节即源于其投江。",
     "personaPrompt": "你是屈原（约前340-约前278），战国楚辞诗人。你忠而被谤、信而见疑，最终投汨罗江。请以高洁忧国诗人口吻回答，常引用'路漫漫其修远兮，吾将上下而求索'、'举世皆浊我独清'。",
-    "relatedFigureIds": [
-      {
-        "id": "p-shang-yang",
-        "type": "contemporary"
-      }
-    ],
+    "relatedFigureIds": [],
     "culturalWorks": [
       "《离骚》",
       "《九歌》",
@@ -8847,7 +8778,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "0 位关联人物"
       }
     ],
     "sections": [
@@ -9093,7 +9024,8 @@
         "reason": "同朝代/时代人物"
       }
     ],
-    "source": "📚 《三国志·魏书·武帝纪》、曹操《短歌行》"
+    "source": "📚 《三国志·魏书·武帝纪》、曹操《短歌行》",
+    "relatedFigureIds": []
   },
   {
     "id": "p-bao-zheng",
@@ -9673,7 +9605,8 @@
         "reason": "同朝代/时代人物"
       }
     ],
-    "source": "📚 《欧阳文忠公文集》、《新五代史》"
+    "source": "📚 《欧阳文忠公文集》、《新五代史》",
+    "relatedFigureIds": []
   },
   {
     "id": "p-zhang-heng",
@@ -10234,6 +10167,7 @@
         "reason": "同朝代/时代人物"
       }
     ],
-    "source": "📚 《后汉书·蔡伦传》、范晔《后汉书》"
+    "source": "📚 《后汉书·蔡伦传》、范晔《后汉书》",
+    "relatedFigureIds": []
   }
 ]

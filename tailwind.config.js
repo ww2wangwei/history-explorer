@@ -159,6 +159,10 @@ fontFamily: {
         'stamp-rough': "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><filter id='r'><feTurbulence baseFrequency='0.3' numOctaves='2'/><feDisplacementMap in='SourceGraphic' scale='3'/></filter><rect width='100%' height='100%' filter='url(%23r)'/></svg>\")",
       },
       // 自定义动画（墨·朱砂 印章盖章、墨晕涟漪）
+      zIndex: {
+        '60': '60',  // 关系网 / 战争详情等二级弹窗（叠在 Modal z-50 之上）
+        '70': '70',
+      },
       animation: {
         'stamp-drop': 'stamp-drop 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both',
         'ink-ripple': 'ink-ripple 2.4s ease-out infinite',

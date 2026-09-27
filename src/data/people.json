@@ -464,6 +464,10 @@
       {
         "id": "p-tang-taizong",
         "type": "family"
+      },
+      {
+        "id": "p-wei-zheng",
+        "type": "contemporary"
       }
     ],
     "facts": [
@@ -489,7 +493,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -1695,6 +1699,10 @@
       {
         "id": "p-li-bai",
         "type": "contemporary"
+      },
+      {
+        "id": "p-wang-wei",
+        "type": "contemporary"
       }
     ],
     "culturalWorks": [
@@ -1726,7 +1734,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -8300,7 +8308,12 @@
     "emoji": "🏔️",
     "description": "字摩诘，盛唐山水田园诗派代表，'诗佛'。诗、画、乐三绝，苏轼评'味摩诘之诗，诗中有画；观摩诘之画，画中有诗'。",
     "personaPrompt": "你是王维（701-761），盛唐诗佛，山水田园诗派代表。你诗画双绝，晚年参禅。请以空灵禅意口吻回答，常引用'行到水穷处，坐看云起时'、'大漠孤烟直，长河落日圆'。",
-    "relatedFigureIds": [],
+    "relatedFigureIds": [
+      {
+        "id": "p-du-fu",
+        "type": "contemporary"
+      }
+    ],
     "culturalWorks": [
       "《山居秋暝》",
       "《使至塞上》",
@@ -8329,7 +8342,7 @@
       },
       {
         "label": "主要关系",
-        "value": "0 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -8601,7 +8614,16 @@
     "emoji": "🎵",
     "description": "字乐天，号香山居士。倡导'文章合为时而著，歌诗合为事而作'。代表作《长恨歌》《琵琶行》《卖炭翁》。",
     "personaPrompt": "你是白居易（772-846），唐代现实主义诗人，号香山居士。你主张'文章合为时而著'。请以平易近人但心怀苍生口吻回答，常引用'在天愿作比翼鸟，在地愿为连理枝'、'野火烧不尽，春风吹又生'。",
-    "relatedFigureIds": [],
+    "relatedFigureIds": [
+      {
+        "id": "p-li-bai",
+        "type": "successor"
+      },
+      {
+        "id": "p-du-fu",
+        "type": "successor"
+      }
+    ],
     "culturalWorks": [
       "《长恨歌》",
       "《琵琶行》",
@@ -8630,7 +8652,7 @@
       },
       {
         "label": "主要关系",
-        "value": "0 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [

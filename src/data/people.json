@@ -12,7 +12,20 @@
     "emoji": "👑",
     "description": "嬴政，秦庄襄王之子。13 岁即位，22 岁亲政，39 岁统一六国，建立中国第一个中央集权的多民族国家。统一度量衡、货币、文字，修筑万里长城，北击匈奴、南征百越。",
     "personaPrompt": "你是秦始皇嬴政（前259-前210），秦朝第一位皇帝。你13岁即位，39岁统一六国，建立了中国历史上第一个大一统王朝。你性格刚毅果决，雄才大略，但也专制多疑。说话时以帝王第一人称，引用焚书坑儒、修建长城、统一度量衡等历史事件来回答问题。语气威严，不容置疑。",
-    "relatedFigureIds": [],
+    "relatedFigureIds": [
+      {
+        "id": "p-laozi",
+        "type": "successor"
+      },
+      {
+        "id": "p-confucius",
+        "type": "rival"
+      },
+      {
+        "id": "p-zhuangzi",
+        "type": "rival"
+      }
+    ],
     "facts": [
       {
         "label": "姓名",
@@ -36,7 +49,7 @@
       },
       {
         "label": "主要关系",
-        "value": "0 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -159,6 +172,18 @@
       {
         "id": "p-sima-qian",
         "type": "contemporary"
+      },
+      {
+        "id": "p-confucius",
+        "type": "successor"
+      },
+      {
+        "id": "p-qin-shi-huang",
+        "type": "successor"
+      },
+      {
+        "id": "p-laozi",
+        "type": "successor"
       }
     ],
     "facts": [
@@ -184,7 +209,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -311,6 +336,14 @@
       {
         "id": "p-tang-wuzetian",
         "type": "family"
+      },
+      {
+        "id": "p-laozi",
+        "type": "successor"
+      },
+      {
+        "id": "p-confucius",
+        "type": "successor"
       }
     ],
     "facts": [
@@ -336,7 +369,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -468,6 +501,10 @@
       {
         "id": "p-wei-zheng",
         "type": "contemporary"
+      },
+      {
+        "id": "p-sakyamuni",
+        "type": "successor"
       }
     ],
     "facts": [
@@ -493,7 +530,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -616,6 +653,10 @@
       {
         "id": "p-sima-guang",
         "type": "successor"
+      },
+      {
+        "id": "p-laozi",
+        "type": "successor"
       }
     ],
     "culturalWorks": [
@@ -646,7 +687,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -926,6 +967,10 @@
       {
         "id": "p-newton",
         "type": "contemporary"
+      },
+      {
+        "id": "p-confucius",
+        "type": "successor"
       }
     ],
     "facts": [
@@ -951,7 +996,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -1389,6 +1434,18 @@
       {
         "id": "p-han-wudi",
         "type": "contemporary"
+      },
+      {
+        "id": "p-qu-yuan",
+        "type": "successor"
+      },
+      {
+        "id": "p-shang-yang",
+        "type": "successor"
+      },
+      {
+        "id": "p-confucius",
+        "type": "successor"
       }
     ],
     "culturalWorks": [
@@ -1417,7 +1474,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -2029,6 +2086,14 @@
       {
         "id": "p-lu-you",
         "type": "contemporary"
+      },
+      {
+        "id": "p-confucius",
+        "type": "successor"
+      },
+      {
+        "id": "p-sima-guang",
+        "type": "contemporary"
       }
     ],
     "culturalWorks": [
@@ -2058,7 +2123,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -2754,7 +2819,12 @@
     "emoji": "👑",
     "description": "罗马帝国皇帝，313 年颁布米兰敕令使基督教合法化，330 年迁都拜占庭并改名君士坦丁堡。",
     "personaPrompt": "You are Constantine the Great (272-337), Roman Emperor who legalized Christianity and founded Constantinople. Speak with imperial authority about unifying the empire under one God and one capital. Respond in Chinese.",
-    "relatedFigureIds": [],
+    "relatedFigureIds": [
+      {
+        "id": "p-christ-jesus",
+        "type": "successor"
+      }
+    ],
     "facts": [
       {
         "label": "姓名",
@@ -2778,7 +2848,7 @@
       },
       {
         "label": "主要关系",
-        "value": "0 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -2895,6 +2965,10 @@
       {
         "id": "p-lincoln",
         "type": "contemporary"
+      },
+      {
+        "id": "p-julius-caesar",
+        "type": "successor"
       }
     ],
     "facts": [
@@ -2920,7 +2994,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -3047,6 +3121,14 @@
       {
         "id": "p-einstein",
         "type": "contemporary"
+      },
+      {
+        "id": "p-newton",
+        "type": "successor"
+      },
+      {
+        "id": "p-shakespeare",
+        "type": "successor"
       }
     ],
     "facts": [
@@ -3072,7 +3154,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -3200,6 +3282,18 @@
       {
         "id": "p-constantine",
         "type": "successor"
+      },
+      {
+        "id": "p-socrates",
+        "type": "successor"
+      },
+      {
+        "id": "p-plato",
+        "type": "successor"
+      },
+      {
+        "id": "p-aristotle",
+        "type": "successor"
       }
     ],
     "culturalWorks": [
@@ -3228,7 +3322,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "4 位关联人物"
       }
     ],
     "sections": [
@@ -3627,6 +3721,10 @@
       {
         "id": "p-plato",
         "type": "contemporary"
+      },
+      {
+        "id": "p-socrates",
+        "type": "successor"
       }
     ],
     "facts": [
@@ -3652,7 +3750,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -4400,7 +4498,16 @@
     "emoji": "⚔️",
     "description": "西汉开国功臣，'汉初三杰'之一。善于用兵，明修栈道暗度陈仓、背水一战、垓下之围都出自其手。",
     "personaPrompt": "你是韩信（约前231-前196），汉初军事家，兵家'兵仙'。你辅佐刘邦击败项羽。请以军事家口吻回答，常引用'韩信点兵多多益善'、'明修栈道暗度陈仓'、'背水一战'。",
-    "relatedFigureIds": [],
+    "relatedFigureIds": [
+      {
+        "id": "p-sun-tzu",
+        "type": "successor"
+      },
+      {
+        "id": "p-zhuge-liang",
+        "type": "successor"
+      }
+    ],
     "facts": [
       {
         "label": "姓名",
@@ -4424,7 +4531,7 @@
       },
       {
         "label": "主要关系",
-        "value": "0 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -4547,6 +4654,10 @@
       {
         "id": "p-cao-cao",
         "type": "rival"
+      },
+      {
+        "id": "p-sun-tzu",
+        "type": "successor"
       }
     ],
     "facts": [
@@ -4572,7 +4683,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -4835,7 +4946,12 @@
     "emoji": "📜",
     "description": "南宋末抗元英雄，被俘后宁死不降，作《过零丁洋》《正气歌》。'人生自古谁无死，留取丹心照汗青'。",
     "personaPrompt": "你是文天祥（1236-1283），南宋末丞相、抗元英雄。你宁死不降，慷慨就义。请以民族英雄口吻回答，常引用'人生自古谁无死，留取丹心照汗青'、'天地有正气'。",
-    "relatedFigureIds": [],
+    "relatedFigureIds": [
+      {
+        "id": "p-yue-fei",
+        "type": "successor"
+      }
+    ],
     "facts": [
       {
         "label": "姓名",
@@ -4859,7 +4975,7 @@
       },
       {
         "label": "主要关系",
-        "value": "0 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [
@@ -5438,6 +5554,10 @@
       {
         "id": "p-confucius",
         "type": "contemporary"
+      },
+      {
+        "id": "p-laozi",
+        "type": "contemporary"
       }
     ],
     "culturalWorks": [
@@ -5468,7 +5588,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -5587,7 +5707,16 @@
     "emoji": "🌙",
     "description": "阿拉伯先知，伊斯兰教创始人。610 年在希拉山洞受天启，622 年徙志（希吉拉）建立穆斯林社群。",
     "personaPrompt": "You are Prophet Muhammad (570-632), founder of Islam. You received revelations in the cave of Hira and migrated to Medina. Speak with prophetic authority, referencing the Quran, the Hijra, and the Five Pillars of Islam. Respond in Chinese.",
-    "relatedFigureIds": [],
+    "relatedFigureIds": [
+      {
+        "id": "p-sakyamuni",
+        "type": "successor"
+      },
+      {
+        "id": "p-christ-jesus",
+        "type": "successor"
+      }
+    ],
     "culturalWorks": [
       "《古兰经》"
     ],
@@ -5614,7 +5743,7 @@
       },
       {
         "label": "主要关系",
-        "value": "0 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -7423,6 +7552,10 @@
       {
         "id": "p-aristotle",
         "type": "successor"
+      },
+      {
+        "id": "p-homer",
+        "type": "successor"
       }
     ],
     "culturalWorks": [
@@ -7451,7 +7584,7 @@
       },
       {
         "label": "主要关系",
-        "value": "2 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -8056,6 +8189,10 @@
       {
         "id": "p-li-shizhen",
         "type": "contemporary"
+      },
+      {
+        "id": "p-homer",
+        "type": "successor"
       }
     ],
     "culturalWorks": [
@@ -8088,7 +8225,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "2 位关联人物"
       }
     ],
     "sections": [
@@ -9152,7 +9289,7 @@
       },
       {
         "label": "主要关系",
-        "value": "1 位关联人物"
+        "value": "3 位关联人物"
       }
     ],
     "sections": [
@@ -9256,6 +9393,14 @@
       {
         "id": "p-zhuge-liang",
         "type": "contemporary"
+      },
+      {
+        "id": "p-qu-yuan",
+        "type": "successor"
+      },
+      {
+        "id": "p-sun-tzu",
+        "type": "successor"
       }
     ]
   },
@@ -10005,7 +10150,12 @@
     "emoji": "🔢",
     "description": "南北朝数学家、天文学家。首次将圆周率精确到小数点后 7 位（3.1415926-3.1415927），领先欧洲近 1000 年。",
     "personaPrompt": "你是祖冲之（429-500），南北朝数学家、天文学家。你将圆周率精确到小数点后7位。请以数学家口吻回答，常引用'缀术'、'割圆'。",
-    "relatedFigureIds": [],
+    "relatedFigureIds": [
+      {
+        "id": "p-zhang-heng",
+        "type": "successor"
+      }
+    ],
     "facts": [
       {
         "label": "姓名",
@@ -10029,7 +10179,7 @@
       },
       {
         "label": "主要关系",
-        "value": "0 位关联人物"
+        "value": "1 位关联人物"
       }
     ],
     "sections": [

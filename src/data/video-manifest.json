@@ -1,0 +1,1225 @@
+{
+ "generatedAt": "2026-11-28T08:09:07.341Z",
+ "totalBytes": 331730762,
+ "count": 174,
+ "videos": {
+  "xuanwumen-prelude.mp4": {
+   "scenario": "xuanwumen",
+   "bytes": 8255538,
+   "scenes": [
+    "s0_prelude"
+   ]
+  },
+  "xuanwumen-meeting.mp4": {
+   "scenario": "xuanwumen",
+   "bytes": 10534325,
+   "scenes": [
+    "s1"
+   ]
+  },
+  "xuanwumen-deploy.mp4": {
+   "scenario": "xuanwumen",
+   "bytes": 9945161,
+   "scenes": [
+    "s1b_army"
+   ]
+  },
+  "xuanwumen-s1b_dead_end.mp4": {
+   "scenario": "xuanwumen",
+   "bytes": 808959,
+   "scenes": [
+    "s1b_dead_end"
+   ]
+  },
+  "xuanwumen-s1c_collapse.mp4": {
+   "scenario": "xuanwumen",
+   "bytes": 1877526,
+   "scenes": [
+    "s1c_collapse"
+   ]
+  },
+  "xuanwumen-ambush.mp4": {
+   "scenario": "xuanwumen",
+   "bytes": 8647970,
+   "scenes": [
+    "s2"
+   ]
+  },
+  "xuanwumen-counter.mp4": {
+   "scenario": "xuanwumen",
+   "bytes": 11719747,
+   "scenes": [
+    "s2b_counter"
+   ]
+  },
+  "xuanwumen-s2c_fail.mp4": {
+   "scenario": "xuanwumen",
+   "bytes": 2396405,
+   "scenes": [
+    "s2c_fail"
+   ]
+  },
+  "xuanwumen-coerce.mp4": {
+   "scenario": "xuanwumen",
+   "bytes": 9278957,
+   "scenes": [
+    "s3"
+   ]
+  },
+  "xuanwumen-s4.mp4": {
+   "scenario": "xuanwumen",
+   "bytes": 1482045,
+   "scenes": [
+    "s4"
+   ]
+  },
+  "chibi-jingzhou.mp4": {
+   "scenario": "chibi",
+   "bytes": 2077721,
+   "scenes": [
+    "s0_jingzhou"
+   ]
+  },
+  "chibi-navy.mp4": {
+   "scenario": "chibi",
+   "bytes": 2695823,
+   "scenes": [
+    "s0b_navy"
+   ]
+  },
+  "chibi-debate.mp4": {
+   "scenario": "chibi",
+   "bytes": 1396955,
+   "scenes": [
+    "s1"
+   ]
+  },
+  "chibi-diplomacy.mp4": {
+   "scenario": "chibi",
+   "bytes": 1565759,
+   "scenes": [
+    "s1b_diplomacy"
+   ]
+  },
+  "chibi-wait.mp4": {
+   "scenario": "chibi",
+   "bytes": 1584773,
+   "scenes": [
+    "s1c_wait"
+   ]
+  },
+  "chibi-prep.mp4": {
+   "scenario": "chibi",
+   "bytes": 1977183,
+   "scenes": [
+    "s2"
+   ]
+  },
+  "chibi-fire.mp4": {
+   "scenario": "chibi",
+   "bytes": 1717242,
+   "scenes": [
+    "s3_fire"
+   ]
+  },
+  "chibi-hard.mp4": {
+   "scenario": "chibi",
+   "bytes": 1551296,
+   "scenes": [
+    "s3_hard"
+   ]
+  },
+  "napo-eve.mp4": {
+   "scenario": "napoleon-coronation",
+   "bytes": 833024,
+   "scenes": [
+    "s0_eve"
+   ]
+  },
+  "napo-notredame.mp4": {
+   "scenario": "napoleon-coronation",
+   "bytes": 2165865,
+   "scenes": [
+    "s1"
+   ]
+  },
+  "napo-pope.mp4": {
+   "scenario": "napoleon-coronation",
+   "bytes": 1308901,
+   "scenes": [
+    "s1b_pope"
+   ]
+  },
+  "napo-campaign.mp4": {
+   "scenario": "napoleon-coronation",
+   "bytes": 1771545,
+   "scenes": [
+    "s2"
+   ]
+  },
+  "napo-coronation.mp4": {
+   "scenario": "napoleon-coronation",
+   "bytes": 1545075,
+   "scenes": [
+    "s3"
+   ]
+  },
+  "napo-decree.mp4": {
+   "scenario": "napoleon-coronation",
+   "bytes": 1875725,
+   "scenes": [
+    "s4_firstdecree"
+   ]
+  },
+  "anshi-tiger.mp4": {
+   "scenario": "an-shi",
+   "bytes": 2215017,
+   "scenes": [
+    "s0_tiger"
+   ]
+  },
+  "anshi-alarm.mp4": {
+   "scenario": "an-shi",
+   "bytes": 2067358,
+   "scenes": [
+    "s0b_alarm"
+   ]
+  },
+  "anshi-rebellion.mp4": {
+   "scenario": "an-shi",
+   "bytes": 1427968,
+   "scenes": [
+    "s1"
+   ]
+  },
+  "anshi-siege.mp4": {
+   "scenario": "an-shi",
+   "bytes": 1791377,
+   "scenes": [
+    "s1c_fail"
+   ]
+  },
+  "anshi-lingbao.mp4": {
+   "scenario": "an-shi",
+   "bytes": 1726494,
+   "scenes": [
+    "s2"
+   ]
+  },
+  "anshi-counter.mp4": {
+   "scenario": "an-shi",
+   "bytes": 2484033,
+   "scenes": [
+    "s2b_fail"
+   ]
+  },
+  "anshi-changsheng.mp4": {
+   "scenario": "an-shi",
+   "bytes": 1467265,
+   "scenes": [
+    "s3"
+   ]
+  },
+  "anshi-despair.mp4": {
+   "scenario": "an-shi",
+   "bytes": 2330635,
+   "scenes": [
+    "s3b_fail"
+   ]
+  },
+  "anshi-flee.mp4": {
+   "scenario": "an-shi",
+   "bytes": 1288370,
+   "scenes": [
+    "s3_flee"
+   ]
+  },
+  "anshi-abdicate.mp4": {
+   "scenario": "an-shi",
+   "bytes": 1425018,
+   "scenes": [
+    "s4_abdicate"
+   ]
+  },
+  "french-revolution-s0_estates.mp4": {
+   "scenario": "french-revolution",
+   "bytes": 2042254,
+   "scenes": [
+    "s0_estates"
+   ]
+  },
+  "french-revolution-s1.mp4": {
+   "scenario": "french-revolution",
+   "bytes": 3102491,
+   "scenes": [
+    "s1"
+   ]
+  },
+  "french-revolution-s1b_constitution.mp4": {
+   "scenario": "french-revolution",
+   "bytes": 1904372,
+   "scenes": [
+    "s1b_constitution"
+   ]
+  },
+  "french-revolution-s1b_fail.mp4": {
+   "scenario": "french-revolution",
+   "bytes": 2601388,
+   "scenes": [
+    "s1b_fail"
+   ]
+  },
+  "french-revolution-s2.mp4": {
+   "scenario": "french-revolution",
+   "bytes": 2323410,
+   "scenes": [
+    "s2"
+   ]
+  },
+  "french-revolution-s2b_twilight.mp4": {
+   "scenario": "french-revolution",
+   "bytes": 1652142,
+   "scenes": [
+    "s2b_twilight"
+   ]
+  },
+  "french-revolution-s2c_fail.mp4": {
+   "scenario": "french-revolution",
+   "bytes": 1681404,
+   "scenes": [
+    "s2c_fail"
+   ]
+  },
+  "french-revolution-s3_flight.mp4": {
+   "scenario": "french-revolution",
+   "bytes": 1418986,
+   "scenes": [
+    "s3_flight"
+   ]
+  },
+  "french-revolution-s3_stay.mp4": {
+   "scenario": "french-revolution",
+   "bytes": 1275810,
+   "scenes": [
+    "s3_stay"
+   ]
+  },
+  "crusades-s0_succession.mp4": {
+   "scenario": "crusades",
+   "bytes": 1060267,
+   "scenes": [
+    "s0_succession"
+   ]
+  },
+  "crusades-s0b_provoke.mp4": {
+   "scenario": "crusades",
+   "bytes": 1363780,
+   "scenes": [
+    "s0b_provoke"
+   ]
+  },
+  "crusades-s1.mp4": {
+   "scenario": "crusades",
+   "bytes": 1878761,
+   "scenes": [
+    "s1"
+   ]
+  },
+  "crusades-s1b_march.mp4": {
+   "scenario": "crusades",
+   "bytes": 2043083,
+   "scenes": [
+    "s1b_march"
+   ]
+  },
+  "crusades-s1c_fail.mp4": {
+   "scenario": "crusades",
+   "bytes": 1833633,
+   "scenes": [
+    "s1c_fail"
+   ]
+  },
+  "crusades-s2.mp4": {
+   "scenario": "crusades",
+   "bytes": 1682623,
+   "scenes": [
+    "s2"
+   ]
+  },
+  "crusades-s2a_fail.mp4": {
+   "scenario": "crusades",
+   "bytes": 2046399,
+   "scenes": [
+    "s2a_fail"
+   ]
+  },
+  "crusades-s2b_fail.mp4": {
+   "scenario": "crusades",
+   "bytes": 2030051,
+   "scenes": [
+    "s2b_fail"
+   ]
+  },
+  "crusades-s2c_shame.mp4": {
+   "scenario": "crusades",
+   "bytes": 1377716,
+   "scenes": [
+    "s2c_shame"
+   ]
+  },
+  "zheng-he-s0_mandate.mp4": {
+   "scenario": "zheng-he",
+   "bytes": 1612907,
+   "scenes": [
+    "s0_mandate"
+   ]
+  },
+  "zheng-he-s1.mp4": {
+   "scenario": "zheng-he",
+   "bytes": 2101448,
+   "scenes": [
+    "s1"
+   ]
+  },
+  "zheng-he-s1c_fail.mp4": {
+   "scenario": "zheng-he",
+   "bytes": 1993125,
+   "scenes": [
+    "s1c_fail"
+   ]
+  },
+  "zheng-he-s2.mp4": {
+   "scenario": "zheng-he",
+   "bytes": 2175200,
+   "scenes": [
+    "s2"
+   ]
+  },
+  "zheng-he-s2b_storm.mp4": {
+   "scenario": "zheng-he",
+   "bytes": 2381553,
+   "scenes": [
+    "s2b_storm"
+   ]
+  },
+  "zheng-he-s2a_fail.mp4": {
+   "scenario": "zheng-he",
+   "bytes": 1956343,
+   "scenes": [
+    "s2a_fail"
+   ]
+  },
+  "zheng-he-s3.mp4": {
+   "scenario": "zheng-he",
+   "bytes": 2221524,
+   "scenes": [
+    "s3"
+   ]
+  },
+  "zheng-he-s3c_fail.mp4": {
+   "scenario": "zheng-he",
+   "bytes": 1688342,
+   "scenes": [
+    "s3c_fail"
+   ]
+  },
+  "zheng-he-s4.mp4": {
+   "scenario": "zheng-he",
+   "bytes": 2310856,
+   "scenes": [
+    "s4"
+   ]
+  },
+  "yongzheng-s0_prelude.mp4": {
+   "scenario": "yongzheng",
+   "bytes": 1345898,
+   "scenes": [
+    "s0_prelude"
+   ]
+  },
+  "yongzheng-s1_longkodo.mp4": {
+   "scenario": "yongzheng",
+   "bytes": 1282187,
+   "scenes": [
+    "s1_longkodo"
+   ]
+  },
+  "yongzheng-s1_dead_betrayed.mp4": {
+   "scenario": "yongzheng",
+   "bytes": 1438936,
+   "scenes": [
+    "s1_dead_betrayed"
+   ]
+  },
+  "yongzheng-s2_will.mp4": {
+   "scenario": "yongzheng",
+   "bytes": 1320187,
+   "scenes": [
+    "s2_will"
+   ]
+  },
+  "yongzheng-s2_dead_wrong_edict.mp4": {
+   "scenario": "yongzheng",
+   "bytes": 2031318,
+   "scenes": [
+    "s2_dead_wrong_edict"
+   ]
+  },
+  "yongzheng-s3_brothers.mp4": {
+   "scenario": "yongzheng",
+   "bytes": 1653529,
+   "scenes": [
+    "s3_brothers"
+   ]
+  },
+  "yongzheng-s4_purge.mp4": {
+   "scenario": "yongzheng",
+   "bytes": 1739871,
+   "scenes": [
+    "s4_purge"
+   ]
+  },
+  "yongzheng-s4_dead_counterpurge.mp4": {
+   "scenario": "yongzheng",
+   "bytes": 1381099,
+   "scenes": [
+    "s4_dead_counterpurge"
+   ]
+  },
+  "yongzheng-s5_reform.mp4": {
+   "scenario": "yongzheng",
+   "bytes": 1494525,
+   "scenes": [
+    "s5_reform"
+   ]
+  },
+  "caesar-rubicon-s0_ultimatum.mp4": {
+   "scenario": "caesar-rubicon",
+   "bytes": 887674,
+   "scenes": [
+    "s0_ultimatum"
+   ]
+  },
+  "caesar-rubicon-s1_rubicon.mp4": {
+   "scenario": "caesar-rubicon",
+   "bytes": 1237857,
+   "scenes": [
+    "s1_rubicon"
+   ]
+  },
+  "caesar-rubicon-s1b_cross.mp4": {
+   "scenario": "caesar-rubicon",
+   "bytes": 2598331,
+   "scenes": [
+    "s1b_cross"
+   ]
+  },
+  "caesar-rubicon-s1_dead.mp4": {
+   "scenario": "caesar-rubicon",
+   "bytes": 2331604,
+   "scenes": [
+    "s1_dead"
+   ]
+  },
+  "caesar-rubicon-s2_rome.mp4": {
+   "scenario": "caesar-rubicon",
+   "bytes": 1912635,
+   "scenes": [
+    "s2_rome"
+   ]
+  },
+  "caesar-rubicon-s3_pharsalus.mp4": {
+   "scenario": "caesar-rubicon",
+   "bytes": 1710335,
+   "scenes": [
+    "s3_pharsalus"
+   ]
+  },
+  "caesar-rubicon-s3_dead.mp4": {
+   "scenario": "caesar-rubicon",
+   "bytes": 2725980,
+   "scenes": [
+    "s3_dead"
+   ]
+  },
+  "caesar-rubicon-s4_dictator.mp4": {
+   "scenario": "caesar-rubicon",
+   "bytes": 1547874,
+   "scenes": [
+    "s4_dictator"
+   ]
+  },
+  "cleopatra-s0_caesar_dead.mp4": {
+   "scenario": "cleopatra",
+   "bytes": 1711884,
+   "scenes": [
+    "s0_caesar_dead"
+   ]
+  },
+  "cleopatra-s0c_neutral.mp4": {
+   "scenario": "cleopatra",
+   "bytes": 1217790,
+   "scenes": [
+    "s0c_neutral"
+   ]
+  },
+  "cleopatra-s1_tarsus.mp4": {
+   "scenario": "cleopatra",
+   "bytes": 2297040,
+   "scenes": [
+    "s1_tarsus"
+   ]
+  },
+  "cleopatra-s2_alexandria_feast.mp4": {
+   "scenario": "cleopatra",
+   "bytes": 1657637,
+   "scenes": [
+    "s2_alexandria_feast"
+   ]
+  },
+  "cleopatra-s2c_rome_gamble.mp4": {
+   "scenario": "cleopatra",
+   "bytes": 2110992,
+   "scenes": [
+    "s2c_rome_gamble"
+   ]
+  },
+  "cleopatra-s3_actium.mp4": {
+   "scenario": "cleopatra",
+   "bytes": 1538735,
+   "scenes": [
+    "s3_actium"
+   ]
+  },
+  "cleopatra-s4_asps.mp4": {
+   "scenario": "cleopatra",
+   "bytes": 1517810,
+   "scenes": [
+    "s4_asps"
+   ]
+  },
+  "columbus-1492-s0_seven_years.mp4": {
+   "scenario": "columbus-1492",
+   "bytes": 848265,
+   "scenes": [
+    "s0_seven_years"
+   ]
+  },
+  "columbus-1492-s1.mp4": {
+   "scenario": "columbus-1492",
+   "bytes": 1484505,
+   "scenes": [
+    "s1"
+   ]
+  },
+  "columbus-1492-s1b_terms.mp4": {
+   "scenario": "columbus-1492",
+   "bytes": 988408,
+   "scenes": [
+    "s1b_terms"
+   ]
+  },
+  "columbus-1492-s1c_risky.mp4": {
+   "scenario": "columbus-1492",
+   "bytes": 1340599,
+   "scenes": [
+    "s1c_risky"
+   ]
+  },
+  "columbus-1492-s1bc_greed.mp4": {
+   "scenario": "columbus-1492",
+   "bytes": 1068068,
+   "scenes": [
+    "s1bc_greed"
+   ]
+  },
+  "columbus-1492-s2.mp4": {
+   "scenario": "columbus-1492",
+   "bytes": 1474609,
+   "scenes": [
+    "s2"
+   ]
+  },
+  "columbus-1492-s2b_direct.mp4": {
+   "scenario": "columbus-1492",
+   "bytes": 1346210,
+   "scenes": [
+    "s2b_direct"
+   ]
+  },
+  "columbus-1492-s3.mp4": {
+   "scenario": "columbus-1492",
+   "bytes": 1159321,
+   "scenes": [
+    "s3"
+   ]
+  },
+  "columbus-1492-s4.mp4": {
+   "scenario": "columbus-1492",
+   "bytes": 754249,
+   "scenes": [
+    "s4"
+   ]
+  },
+  "columbus-1492-s5.mp4": {
+   "scenario": "columbus-1492",
+   "bytes": 1264837,
+   "scenes": [
+    "s5"
+   ]
+  },
+  "hongmen-s0_julu.mp4": {
+   "scenario": "hongmen",
+   "bytes": 1434075,
+   "scenes": [
+    "s0_julu"
+   ]
+  },
+  "hongmen-s0a_rash.mp4": {
+   "scenario": "hongmen",
+   "bytes": 1241179,
+   "scenes": [
+    "s0a_rash"
+   ]
+  },
+  "hongmen-s1_feast.mp4": {
+   "scenario": "hongmen",
+   "bytes": 1666457,
+   "scenes": [
+    "s1_feast"
+   ]
+  },
+  "hongmen-s2_xiangzhuang.mp4": {
+   "scenario": "hongmen",
+   "bytes": 1569891,
+   "scenes": [
+    "s2_xiangzhuang"
+   ]
+  },
+  "hongmen-s2_observe.mp4": {
+   "scenario": "hongmen",
+   "bytes": 1805260,
+   "scenes": [
+    "s2_observe"
+   ]
+  },
+  "hongmen-s3_fankuai.mp4": {
+   "scenario": "hongmen",
+   "bytes": 2015743,
+   "scenes": [
+    "s3_fankuai"
+   ]
+  },
+  "hongmen-s3a_dead.mp4": {
+   "scenario": "hongmen",
+   "bytes": 1709196,
+   "scenes": [
+    "s3a_dead"
+   ]
+  },
+  "hongmen-s4_escape.mp4": {
+   "scenario": "hongmen",
+   "bytes": 1545180,
+   "scenes": [
+    "s4_escape"
+   ]
+  },
+  "hongmen-s5_fenfen.mp4": {
+   "scenario": "hongmen",
+   "bytes": 1965774,
+   "scenes": [
+    "s5_fenfen"
+   ]
+  },
+  "jurassic-s0_prelude.mp4": {
+   "scenario": "jurassic",
+   "bytes": 1415754,
+   "scenes": [
+    "s0_prelude"
+   ]
+  },
+  "jurassic-s1.mp4": {
+   "scenario": "jurassic",
+   "bytes": 1199807,
+   "scenes": [
+    "s1"
+   ]
+  },
+  "jurassic-s1b_mercy.mp4": {
+   "scenario": "jurassic",
+   "bytes": 1659240,
+   "scenes": [
+    "s1b_mercy"
+   ]
+  },
+  "jurassic-s2.mp4": {
+   "scenario": "jurassic",
+   "bytes": 1060949,
+   "scenes": [
+    "s2"
+   ]
+  },
+  "jurassic-s3.mp4": {
+   "scenario": "jurassic",
+   "bytes": 1337525,
+   "scenes": [
+    "s3"
+   ]
+  },
+  "jurassic-s3b_retreat.mp4": {
+   "scenario": "jurassic",
+   "bytes": 1689751,
+   "scenes": [
+    "s3b_retreat"
+   ]
+  },
+  "jurassic-s3c_usurp.mp4": {
+   "scenario": "jurassic",
+   "bytes": 1446644,
+   "scenes": [
+    "s3c_usurp"
+   ]
+  },
+  "jurassic-s4.mp4": {
+   "scenario": "jurassic",
+   "bytes": 1589545,
+   "scenes": [
+    "s4"
+   ]
+  },
+  "lincoln-civil-war-s0_secession.mp4": {
+   "scenario": "lincoln-civil-war",
+   "bytes": 1534001,
+   "scenes": [
+    "s0_secession"
+   ]
+  },
+  "lincoln-civil-war-s1_mcclellan.mp4": {
+   "scenario": "lincoln-civil-war",
+   "bytes": 2240152,
+   "scenes": [
+    "s1_mcclellan"
+   ]
+  },
+  "lincoln-civil-war-s1b_deadend.mp4": {
+   "scenario": "lincoln-civil-war",
+   "bytes": 1788843,
+   "scenes": [
+    "s1b_deadend"
+   ]
+  },
+  "lincoln-civil-war-s2_deadend.mp4": {
+   "scenario": "lincoln-civil-war",
+   "bytes": 1361681,
+   "scenes": [
+    "s2_deadend"
+   ]
+  },
+  "lincoln-civil-war-s2_emancipation.mp4": {
+   "scenario": "lincoln-civil-war",
+   "bytes": 1077855,
+   "scenes": [
+    "s2_emancipation"
+   ]
+  },
+  "lincoln-civil-war-s2c_deadend.mp4": {
+   "scenario": "lincoln-civil-war",
+   "bytes": 951117,
+   "scenes": [
+    "s2c_deadend"
+   ]
+  },
+  "lincoln-civil-war-s3_gettysburg.mp4": {
+   "scenario": "lincoln-civil-war",
+   "bytes": 1197109,
+   "scenes": [
+    "s3_gettysburg"
+   ]
+  },
+  "lincoln-civil-war-s4_victory.mp4": {
+   "scenario": "lincoln-civil-war",
+   "bytes": 1158843,
+   "scenes": [
+    "s4_victory"
+   ]
+  },
+  "october-revolution-s0_april.mp4": {
+   "scenario": "october-revolution",
+   "bytes": 2172296,
+   "scenes": [
+    "s0_april"
+   ]
+  },
+  "october-revolution-s1_july.mp4": {
+   "scenario": "october-revolution",
+   "bytes": 2178900,
+   "scenes": [
+    "s1_july"
+   ]
+  },
+  "october-revolution-s1b_arrested.mp4": {
+   "scenario": "october-revolution",
+   "bytes": 1157330,
+   "scenes": [
+    "s1b_arrested"
+   ]
+  },
+  "october-revolution-s1c_crushed.mp4": {
+   "scenario": "october-revolution",
+   "bytes": 1427779,
+   "scenes": [
+    "s1c_crushed"
+   ]
+  },
+  "october-revolution-s2_secret.mp4": {
+   "scenario": "october-revolution",
+   "bytes": 1896334,
+   "scenes": [
+    "s2_secret"
+   ]
+  },
+  "october-revolution-s2b_miss.mp4": {
+   "scenario": "october-revolution",
+   "bytes": 1188489,
+   "scenes": [
+    "s2b_miss"
+   ]
+  },
+  "october-revolution-s3_plan.mp4": {
+   "scenario": "october-revolution",
+   "bytes": 1600626,
+   "scenes": [
+    "s3_plan"
+   ]
+  },
+  "october-revolution-s3b_hesitate.mp4": {
+   "scenario": "october-revolution",
+   "bytes": 1164874,
+   "scenes": [
+    "s3b_hesitate"
+   ]
+  },
+  "october-revolution-s4_winter.mp4": {
+   "scenario": "october-revolution",
+   "bytes": 1531174,
+   "scenes": [
+    "s4_winter"
+   ]
+  },
+  "october-revolution-s4b_delay.mp4": {
+   "scenario": "october-revolution",
+   "bytes": 1339432,
+   "scenes": [
+    "s4b_delay"
+   ]
+  },
+  "october-revolution-s5_brest.mp4": {
+   "scenario": "october-revolution",
+   "bytes": 1399455,
+   "scenes": [
+    "s5_brest"
+   ]
+  },
+  "qin-unification-s0_unify.mp4": {
+   "scenario": "qin-unification",
+   "bytes": 1149177,
+   "scenes": [
+    "s0_unify"
+   ]
+  },
+  "qin-unification-s1.mp4": {
+   "scenario": "qin-unification",
+   "bytes": 1605619,
+   "scenes": [
+    "s1"
+   ]
+  },
+  "qin-unification-s2.mp4": {
+   "scenario": "qin-unification",
+   "bytes": 1596364,
+   "scenes": [
+    "s2"
+   ]
+  },
+  "qin-unification-s3.mp4": {
+   "scenario": "qin-unification",
+   "bytes": 2208490,
+   "scenes": [
+    "s3"
+   ]
+  },
+  "qin-unification-s4.mp4": {
+   "scenario": "qin-unification",
+   "bytes": 1515171,
+   "scenes": [
+    "s4"
+   ]
+  },
+  "shangyang-s0_debate.mp4": {
+   "scenario": "shangyang",
+   "bytes": 1001492,
+   "scenes": [
+    "s0_debate"
+   ]
+  },
+  "shangyang-s0c_fail.mp4": {
+   "scenario": "shangyang",
+   "bytes": 1362548,
+   "scenes": [
+    "s0c_fail"
+   ]
+  },
+  "shangyang-s1_wood.mp4": {
+   "scenario": "shangyang",
+   "bytes": 1243744,
+   "scenes": [
+    "s1_wood"
+   ]
+  },
+  "shangyang-s1b_half.mp4": {
+   "scenario": "shangyang",
+   "bytes": 1167454,
+   "scenes": [
+    "s1b_half"
+   ]
+  },
+  "shangyang-s1b_reward.mp4": {
+   "scenario": "shangyang",
+   "bytes": 1723260,
+   "scenes": [
+    "s1b_reward"
+   ]
+  },
+  "shangyang-s2_prince.mp4": {
+   "scenario": "shangyang",
+   "bytes": 3758824,
+   "scenes": [
+    "s2_prince"
+   ]
+  },
+  "shangyang-s2b_soft.mp4": {
+   "scenario": "shangyang",
+   "bytes": 1471700,
+   "scenes": [
+    "s2b_soft"
+   ]
+  },
+  "shangyang-s3_hexi.mp4": {
+   "scenario": "shangyang",
+   "bytes": 1789342,
+   "scenes": [
+    "s3_hexi"
+   ]
+  },
+  "shangyang-s3c_peace.mp4": {
+   "scenario": "shangyang",
+   "bytes": 1061793,
+   "scenes": [
+    "s3c_peace"
+   ]
+  },
+  "shangyang-s3b_victory.mp4": {
+   "scenario": "shangyang",
+   "bytes": 1653770,
+   "scenes": [
+    "s3b_victory"
+   ]
+  },
+  "shangyang-s3c_remove.mp4": {
+   "scenario": "shangyang",
+   "bytes": 1690587,
+   "scenes": [
+    "s3c_remove"
+   ]
+  },
+  "shangyang-s4_death.mp4": {
+   "scenario": "shangyang",
+   "bytes": 1755242,
+   "scenes": [
+    "s4_death"
+   ]
+  },
+  "shangyang-s3_fail_hesitation.mp4": {
+   "scenario": "shangyang",
+   "bytes": 1321619,
+   "scenes": [
+    "s3_fail_hesitation"
+   ]
+  },
+  "sekigahara-s0_death.mp4": {
+   "scenario": "sekigahara",
+   "bytes": 1259570,
+   "scenes": [
+    "s0_death"
+   ]
+  },
+  "sekigahara-s0b_march.mp4": {
+   "scenario": "sekigahara",
+   "bytes": 1927533,
+   "scenes": [
+    "s0b_march"
+   ]
+  },
+  "sekigahara-s1_kobayakawa.mp4": {
+   "scenario": "sekigahara",
+   "bytes": 1396605,
+   "scenes": [
+    "s1_kobayakawa"
+   ]
+  },
+  "sekigahara-s2_deployment.mp4": {
+   "scenario": "sekigahara",
+   "bytes": 1014492,
+   "scenes": [
+    "s2_deployment"
+   ]
+  },
+  "sekigahara-s2c_persuade.mp4": {
+   "scenario": "sekigahara",
+   "bytes": 1495569,
+   "scenes": [
+    "s2c_persuade"
+   ]
+  },
+  "sekigahara-s3_battle.mp4": {
+   "scenario": "sekigahara",
+   "bytes": 1395922,
+   "scenes": [
+    "s3_battle"
+   ]
+  },
+  "sekigahara-s3b_wait.mp4": {
+   "scenario": "sekigahara",
+   "bytes": 925846,
+   "scenes": [
+    "s3b_wait"
+   ]
+  },
+  "sekigahara-s4_climax.mp4": {
+   "scenario": "sekigahara",
+   "bytes": 2565761,
+   "scenes": [
+    "s4_climax"
+   ]
+  },
+  "sekigahara-s5_shogunate.mp4": {
+   "scenario": "sekigahara",
+   "bytes": 1382683,
+   "scenes": [
+    "s5_shogunate"
+   ]
+  },
+  "washington-delaware-s0_winter.mp4": {
+   "scenario": "washington-delaware",
+   "bytes": 1460548,
+   "scenes": [
+    "s0_winter"
+   ]
+  },
+  "washington-delaware-s1_council.mp4": {
+   "scenario": "washington-delaware",
+   "bytes": 1027009,
+   "scenes": [
+    "s1_council"
+   ]
+  },
+  "washington-delaware-s1c_abandon.mp4": {
+   "scenario": "washington-delaware",
+   "bytes": 1292636,
+   "scenes": [
+    "s1c_abandon"
+   ]
+  },
+  "washington-delaware-s2_crossing.mp4": {
+   "scenario": "washington-delaware",
+   "bytes": 1336064,
+   "scenes": [
+    "s2_crossing"
+   ]
+  },
+  "washington-delaware-s2c_abort.mp4": {
+   "scenario": "washington-delaware",
+   "bytes": 1487358,
+   "scenes": [
+    "s2c_abort"
+   ]
+  },
+  "washington-delaware-s3_trenton.mp4": {
+   "scenario": "washington-delaware",
+   "bytes": 1447116,
+   "scenes": [
+    "s3_trenton"
+   ]
+  },
+  "washington-delaware-s4_cornwallis.mp4": {
+   "scenario": "washington-delaware",
+   "bytes": 1932869,
+   "scenes": [
+    "s4_cornwallis"
+   ]
+  },
+  "washington-delaware-s5_princeton.mp4": {
+   "scenario": "washington-delaware",
+   "bytes": 1859446,
+   "scenes": [
+    "s5_princeton"
+   ]
+  },
+  "elizabeth-armada-s0_armada.mp4": {
+   "scenario": "elizabeth-armada",
+   "bytes": 1247308,
+   "scenes": [
+    "s0_armada"
+   ]
+  },
+  "elizabeth-armada-s1.mp4": {
+   "scenario": "elizabeth-armada",
+   "bytes": 1887337,
+   "scenes": [
+    "s1"
+   ]
+  },
+  "elizabeth-armada-s1c_negotiate.mp4": {
+   "scenario": "elizabeth-armada",
+   "bytes": 1584846,
+   "scenes": [
+    "s1c_negotiate"
+   ]
+  },
+  "elizabeth-armada-s2.mp4": {
+   "scenario": "elizabeth-armada",
+   "bytes": 1100583,
+   "scenes": [
+    "s2"
+   ]
+  },
+  "elizabeth-armada-s2c_passive.mp4": {
+   "scenario": "elizabeth-armada",
+   "bytes": 1283791,
+   "scenes": [
+    "s2c_passive"
+   ]
+  },
+  "elizabeth-armada-s3.mp4": {
+   "scenario": "elizabeth-armada",
+   "bytes": 1356475,
+   "scenes": [
+    "s3"
+   ]
+  },
+  "elizabeth-armada-s4.mp4": {
+   "scenario": "elizabeth-armada",
+   "bytes": 1597247,
+   "scenes": [
+    "s4"
+   ]
+  },
+  "elizabeth-armada-s5.mp4": {
+   "scenario": "elizabeth-armada",
+   "bytes": 1253970,
+   "scenes": [
+    "s5"
+   ]
+  }
+ }
+}

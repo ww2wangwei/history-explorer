@@ -13,11 +13,11 @@ React 代码与 Web 版完全共用 —— 原生包只提供容器、状态栏�
 | 应用名 | 历史探索者 |
 | minSdk | 24（Android 7.0） |
 | targetSdk / compileSdk | 36（Android 16） |
-| APK 大小 | ≈ 453 MB（`public/` 资源全量打包） |
+| APK 大小 | ≈ 128 MB |
 | 输出路径 | `android/app/build/outputs/apk/debug/app-debug.apk` |
 
-> **为什么这么大**：场景视频 175 个共 323MB + 世界史插图 60MB + 地球纹理 28MB。
-> 这是「全量离线可用」的代价。想瘦身见文末「减小体积」。
+> **体积构成**：世界史插图 60MB + 地球纹理 28MB + 诗词/分区 22MB + 代码与资源 ~18MB。
+> 场景视频（316MB）已移出安装包，改为运行时按需下载 —— 见下节。
 
 ---
 
@@ -146,6 +146,64 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 现改为 `pointerdown/pointermove/pointerup` + `setPointerCapture` + `touch-action: none`，
 鼠标与触摸共用一条路径。
 
+### 3.5 场景视频按需下载（体积瘦身）
+
+场景视频 316MB 已移出安装包，改为运行时按需下载 + 本地缓存。
+**Web 版与原生包共用同一套逻辑。**
+
+```
+进入场景
+   ↓
+videoCache.resolveVideoUrl(文件名)
+   ↓
+本地缓存命中？ ──是→ 播放（file:// 或 blob:）
+   ↓ 否
+从 CDN 下载（带进度回调）
+   ↓
+写入缓存 → 播放
+   ↓ 失败 / CDN 未配置
+图片兜底（剧情照常可玩，不阻塞）
+```
+
+**配置 CDN**（`.env`）：
+
+```bash
+# 留空 = 不下载，全部图片兜底（App 可正常用，只是没有视频）
+VITE_VIDEO_CDN=
+# 填写后从该地址下载
+VITE_VIDEO_CDN=https://cdn.example.com/history
+```
+
+视频需按 `{CDN}/scenes/{文件名}.mp4` 布局存放。
+
+**上传脚本**：
+
+```bash
+node scripts/upload-videos-to-cdn.mjs --cdn <url> --dry-run   # 预览
+CDN_UPLOAD_TOKEN=xxx node scripts/upload-videos-to-cdn.mjs --cdn <url>
+```
+
+**存储后端**：
+
+| 端 | 后端 | 位置 |
+|----|------|------|
+| 原生 | Capacitor Filesystem | 应用私有目录 `Data/scenes/`，卸载即清 |
+| Web | Cache Storage | `history-scene-videos-v1` |
+
+**相关文件**：
+
+| 文件 | 作用 |
+|------|------|
+| `src/services/videoCache.ts` | 下载 + 缓存 + 播放地址解析 |
+| `src/data/video-manifest.json` | 视频清单（文件名 / 大小 / 所属场景），由脚本生成 |
+| `scripts/gen-video-manifest.mjs` | 重新生成清单 |
+| `scripts/upload-videos-to-cdn.mjs` | 上传到 CDN |
+
+**构建期排除**：`vite.config.ts` 的 `excludeScenes()` 插件关闭 `copyPublicDir`，
+在 `writeBundle` 里自行拷贝 `public/`（跳过 `scenes/`）。
+> Vite 的 public 拷贝发生在 `prepareOutDir()`，早于所有 `writeBundle` 钩子，
+> 所以「先构建再删目录」行不通，必须自己拷。
+
 ### 4. 大媒体资源不压缩打包
 
 `android/app/build.gradle` 里 `androidResources.noCompress += ['mp4','webp','jpg','png','mp3',...]`。
@@ -179,14 +237,18 @@ Web 版与原生版共用同一份代码，插件的 web 实现是 no-op，调�
 
 ## 📉 减小 APK 体积
 
-当前 471MB 的可选方案：
+场景视频已处理（316MB → 0，按需下载）。剩余可选项：
 
 | 方案 | 减重 | 代价 |
 |------|------|------|
-| 场景视频改为按需下载 | **-323MB** → ≈148MB | 首次播放需联网 |
+| ✅ 场景视频改为按需下载 | **-316MB**（已实施） | 首次播放需联网（或图片兜底） |
+| ✅ 移除 `noCompress` 修 zipflinger 空洞 | **-320MB**（已实施） | 无（视频已移出包） |
 | 8K 地球纹理降级到 2K | -25MB | 高清模式消失 |
 | `world-history` 插图转 WebP | -30MB | 需转码全部 129 张 |
+| `sections/` 核查是否还需要 | -11MB | 待确认用途 |
 | 启用 R8 混淆 | -5MB | 需配置 keep 规则 |
+
+当前 **≈128 MB**（453 MB → 128 MB）。
 
 ---
 
@@ -267,3 +329,6 @@ Git Bash 的 POSIX 层不识别 `C:/...` 形式，`gradlew` 的 `[ -x "$JAVA_HOM
 | APK 构建报 XML 错误 | XML 注释里出现 `--` | 注释中避免连续双横线 |
 | Gradle 缓存撑爆 C 盘 | 未设 `GRADLE_USER_HOME` | 指向 E 盘 |
 | 详情面板打开后找不到时代栏 | EraRail 随详情面板一起卸载 | 窄屏常驻（抽屉不占布局） |
+| **APK 450MB 但内容只有 147MB** | `androidResources.noCompress` 触发 AGP 8.x zipflinger 对齐 bug，未压缩大文件前留出等大空洞（实测单个 324MB） | 移除 `noCompress`；视频已移出包，不再需要 |
+| `mergeDebugAssets` 报 Duplicate resources | `cap copy` 增量拷贝不清旧文件，上一轮 web 构建的 `.gz` 残留 | `cap:sync` 前先 `rimraf android/app/src/main/assets/public` |
+| Vite 构建后 public/ 目录丢失 | 关闭 `copyPublicDir` 后需自行拷贝；且 public 拷贝早于所有 `writeBundle` 钩子 | 在 `writeBundle` 里递归拷贝（不能用 `fs.cpSync`，中文路径会崩） |

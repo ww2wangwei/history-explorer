@@ -1,10 +1,67 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import compression from 'vite-plugin-compression'
 import path from 'node:path'
+import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+/**
+ * excludeScenes —— 构建时排除 public/scenes/ 目录
+ *
+ * 场景视频共 316MB，改为运行时按需下载（见 src/services/videoCache.ts）。
+ * Web 与原生包共用同一套逻辑，所以两种模式都排除。
+ *
+ * 实现方式：Vite 的 public 拷贝发生在 prepareOutDir()，早于所有
+ * writeBundle 钩子，所以「先构建再删目录」行不通。
+ * 改为关闭 copyPublicDir，在 writeBundle 里自行拷贝 public/（跳过 scenes/）。
+ *
+ * 源文件仍保留在 public/scenes/，供 CDN 上传脚本使用；
+ * dev server 不受影响（插件只在 build 阶段生效，dev 下视频仍从 public/ 直读）。
+ */
+function excludeScenes(): Plugin {
+  return {
+    name: 'exclude-scenes-from-build',
+    apply: 'build',
+    config() {
+      return { build: { copyPublicDir: false } }
+    },
+    writeBundle(options) {
+      const publicDir = path.resolve(__dirname, 'public')
+      const outDir = options.dir
+      if (!fs.existsSync(publicDir)) return
+
+      // 逐项拷贝 public/，跳过 scenes/
+      // 注意：不用 fs.cpSync —— 在含中文的路径上会触发原生层崩溃（Windows）
+      for (const entry of fs.readdirSync(publicDir, { withFileTypes: true })) {
+        if (entry.name === 'scenes') continue
+        const from = path.join(publicDir, entry.name)
+        const to = path.join(outDir, entry.name)
+        if (entry.isDirectory()) {
+          copyDirRecursive(from, to)
+        } else {
+          fs.copyFileSync(from, to)
+        }
+      }
+      console.log('\n  已拷贝 public/（排除 scenes/，316MB 场景视频改为按需下载）')
+    },
+  }
+}
+
+/** 递归拷贝目录（避免 fs.cpSync 在中文路径下崩溃） */
+function copyDirRecursive(src: string, dest: string): void {
+  fs.mkdirSync(dest, { recursive: true })
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const from = path.join(src, entry.name)
+    const to = path.join(dest, entry.name)
+    if (entry.isDirectory()) {
+      copyDirRecursive(from, to)
+    } else {
+      fs.copyFileSync(from, to)
+    }
+  }
+}
 
 // 🎯 部署形态开关（vite --mode）
 //   web (默认) — 静态托管在 /history/ 子路径（线上部署），需要预压缩 .gz/.br
@@ -25,6 +82,7 @@ export default defineConfig(({ mode }) => {
   base,
   plugins: [
     react(),
+    excludeScenes(),
     // 🎯 性能优化：生成预压缩 .gz / .br 文件
     //   - gzip：旧浏览器兜底（IE、某些 Android）
     //   - brotli：现代浏览器（Chrome/Firefox/Safari/Edge 全支持），比 gzip 小 15-20%

@@ -61,7 +61,7 @@ const styleEl = typeof document !== 'undefined' ? (() => {
 import scenariosData from '@/data/scenarios.json'
 import { audioEngine, pickBGMForScene, pickBGMForScenario } from '@/utils/audioEngine'
 import { bingImage } from '@/utils/geoImage'
-import { resolveAsset } from '@/utils/asset'
+import { resolveVideoUrl } from '@/services/videoCache'
 import bgmLibrary from '@/data/bgmLibrary.json'
 import CharacterAvatar, { PlayerAvatar } from './CharacterAvatar'
 import { useLearningPathStore } from '@/store/useLearningPathStore'
@@ -238,6 +238,10 @@ export default function ScenarioPlayer({ scenarioId, onExit }: Props) {
   const [videoEl, setVideoEl] = useState<HTMLVideoElement | null>(null)
   const [videoEnded, setVideoEnded] = useState(false)
   const [videoLoadFailed, setVideoLoadFailed] = useState(false)
+  // 视频按需加载：null=未加载/加载中，''=不可用（回退图片），'url'=可播放
+  const [videoUrl, setVideoUrl] = useState<string | null>(null)
+  const [videoDownloading, setVideoDownloading] = useState(false)
+  const [videoProgress, setVideoProgress] = useState(0)
 
   // 选择提交期间防双击
   const isChoosingRef = useRef(false)
@@ -330,6 +334,38 @@ export default function ScenarioPlayer({ scenarioId, onExit }: Props) {
     setVideoLoadFailed(false)
     isChoosingRef.current = false
   }, [sceneKey])
+
+  // 视频按需加载：本地缓存 → CDN 下载 → 不可用（回退图片）
+  // 视频已移出安装包，这里不能直接用 resolveAsset()，必须经 videoCache 解析。
+  useEffect(() => {
+    const raw = currentScene?.video
+    if (!raw) {
+      setVideoUrl(null)
+      return
+    }
+    const fileName = raw.split('/').pop() ?? raw
+    let cancelled = false
+
+    setVideoUrl(null)
+    setVideoDownloading(false)
+    setVideoProgress(0)
+
+    void (async () => {
+      const url = await resolveVideoUrl(fileName, ratio => {
+        if (!cancelled) setVideoProgress(ratio)
+      })
+      if (cancelled) return
+      if (url) {
+        setVideoUrl(url)
+      } else {
+        // CDN 未配置 / 下载失败 → 图片兜底
+        setVideoUrl('')
+        setVideoLoadFailed(true)
+      }
+    })()
+
+    return () => { cancelled = true }
+  }, [currentScene?.video, sceneKey])
 
   // 组件卸载或剧本切换时清理所有未触发的计时器
   useEffect(() => {
@@ -503,9 +539,6 @@ export default function ScenarioPlayer({ scenarioId, onExit }: Props) {
     ? bingImage(`${scenario.title} ${currentScene.image}`, 1200, 400)
     : bingImage(`${scenario.title} ${currentScene.title}`, 1200, 400)
 
-  // 场景视频路径（处理 base 配置）
-  const sceneVideo = resolveAsset(currentScene.video)
-
   return (
     <div className="w-full h-full bg-ink-900 overflow-y-auto relative">
       {/* 背景迷雾：暗色 vignette + 微弱粒子（CSS 实现） */}
@@ -541,14 +574,15 @@ export default function ScenarioPlayer({ scenarioId, onExit }: Props) {
           />
         )}
 
-        {/* 场景图：优先播放视频，否则用 SceneStage */}
+        {/* 场景图：优先播放视频，否则用 SceneStage
+            视频已移出安装包：按需下载 → 播放；不可用则回退图片 */}
         <div key={`img-${sceneKey}`} className="mb-4 rounded-lg overflow-hidden border border-ink-700 relative" style={{ aspectRatio: '3/1' }}>
-          {currentScene.video && !videoLoadFailed ? (
+          {currentScene.video && videoUrl ? (
             <>
               <video
                 key={`vid-${sceneKey}`}
                 ref={setVideoEl}
-                src={sceneVideo}
+                src={videoUrl}
                 autoPlay
                 muted
                 playsInline
@@ -575,6 +609,17 @@ export default function ScenarioPlayer({ scenarioId, onExit }: Props) {
                 </button>
               )}
             </>
+          ) : currentScene.video && videoUrl === null && !videoLoadFailed ? (
+            /* 下载中：显示进度（视频已移出包，首次进入需下载） */
+            <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-ink-800/60">
+              <div className="text-xs text-ink-300">载入场景影像…</div>
+              <div className="w-40 h-1 rounded-full bg-ink-700 overflow-hidden">
+                <div
+                  className="h-full transition-all duration-200"
+                  style={{ width: `${Math.round(videoProgress * 100)}%`, background: scenario.color }}
+                />
+              </div>
+            </div>
           ) : (
             <AnimatedSceneFallback
               sceneKey={sceneKey}

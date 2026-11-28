@@ -15,13 +15,16 @@ android {
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f591f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
-        // 🎯 大媒体资源不压缩打包
-        // 场景视频 323MB + 地球纹理 28MB：mp4/webp/jpg/png 本身已压缩，
-        // aapt 再压一遍几乎无收益，却会让 WebView 读取 assets 时实时解压，
-        // 内存峰值翻倍（大视频尤其致命）。保持原始字节直接读取。
-        androidResources {
-            noCompress += ['mp4', 'webm', 'ogg', 'webp', 'jpg', 'jpeg', 'png', 'm4a', 'mp3']
-        }
+        // ⚠️ 不要配置 androidResources.noCompress
+        //
+        // 曾为「场景视频免压缩」加过 noCompress，但 AGP 8.x 的 zipflinger
+        // 对未压缩大文件的对齐有 bug：会在文件前留出等大的空洞。
+        // 实测 324MB 空洞（sections/bg/allArts.jpg 之前），APK 450MB
+        // 而实际内容仅 147MB。
+        //
+        // 场景视频已移出安装包（改为按需下载），不再需要免压缩。
+        // 剩余资源（PNG/JPG/MP3）压缩率本就极低，压缩后体积变化可忽略，
+        // 换来的是 APK 体积正确。
     }
     buildTypes {
         release {

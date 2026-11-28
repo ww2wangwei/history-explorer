@@ -71,10 +71,14 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 |------|-----|
 | 应用 ID | `com.history.explorer` |
 | minSdk / targetSdk | 24 / 36 |
-| APK 大小 | ≈ 471 MB（全量离线资源） |
+| APK 大小 | ≈ 140 MB |
 
 原生包专属适配：状态栏跟随主题、键盘行为、阻止 WebView 缩放、窄屏布局
 （Header 两行 / 详情面板全屏 / 时代栏抽屉）、时间轴 Pointer Events 拖拽。
+
+场景视频（316MB）不随包分发，改为运行时按需下载 + 本地缓存；
+未配置 CDN 时自动回退为图片，剧情照常可玩。配置见
+[docs/APP_BUILD.md](docs/APP_BUILD.md#35-场景视频按需下载体积瘦身)。
 
 完整构建说明见 **[docs/APP_BUILD.md](docs/APP_BUILD.md)**。
 

@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, lazy, Suspense, useMemo } from 'react'
+import { useEffect, useReducer, useRef, useState, lazy, Suspense, useMemo } from 'react'
 import { useReducedMotionGlobal } from '@/hooks/useReducedMotion'
 import Timeline from '@/components/Timeline/Timeline'
 import SearchBar from '@/components/SearchBar'
@@ -19,6 +19,9 @@ import EraRail from '@/components/Map/EraRail'
 import Dashboard from '@/components/Dashboard'
 import FlashcardsTrigger from '@/components/Flashcards/FlashcardsTrigger'
 import ThemeToggle from '@/components/ThemeToggle'
+import AppTabBar, { type AppTabId } from '@/components/App/AppTabBar'
+import AppSectorList from '@/components/App/AppSectorList'
+import { isNative } from '@/lib/native'
 // ❌ LadderPanel 已 lazy（line 56）
 import {
   layoutReducer,
@@ -106,6 +109,12 @@ export default function Layout() {
   // ============ Layout 局部状态机 ============
   const [ui, dispatch] = useReducer(layoutReducer, undefined, getInitialLayoutState)
   const main = ui.main
+
+  // ============ App 版导航（原生包用底部 Tab，Web 版用顶栏）============
+  const isApp = isNative()
+  const [appTab, setAppTab] = useState<AppTabId>('home')
+  /** App 版「板块」Tab 的上一步（用于返回） */
+  const [appTabStack, setAppTabStack] = useState<AppTabId[]>([])
 
   // ============ 其他 store 派生 ============
   const notesCount = useNotesStore(s => Object.keys(s.notes).length)
@@ -472,11 +481,27 @@ export default function Layout() {
   return (
     <div className="h-full w-full flex flex-col bg-ink-900 text-parchment-50 ink-wash-bg overflow-hidden">
       {/* 顶部 Header
-          - 窄屏（<640px）：两行布局 —— 第 1 行 搜索 + 主题 + 更多；第 2 行 导航按钮（横向滚动）
-          - 宽屏：单行布局，所有元素一行排开
+          - App（原生包）：单行 —— 返回键 + 搜索 + 主题 + 更多
+            视图切换交给底部 Tab 栏，顶栏不再放按钮组
+          - Web 窄屏（<640px）：两行 —— 第 1 行 搜索 + 主题 + 更多；第 2 行 导航按钮
+          - Web 宽屏：单行，所有元素一行排开
           原因：桌面端元素总宽约 700px+，手机 360px 必然溢出 */}
       <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between sm:px-4 h-auto sm:h-12 border-b border-ink-400/40 bg-paper-warm/80 backdrop-blur z-10">
         <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 h-12 px-3 sm:px-0">
+          {/* App：返回键（非首页时出现） */}
+          {isApp && main.mode !== 'home' && (
+            <button
+              onClick={() => {
+                audioEngine.playModalClose()
+                dispatch({ type: 'OPEN_HOME' })
+                setAppTab('home')
+              }}
+              className="w-9 h-9 -ml-1 shrink-0 rounded-lg flex items-center justify-center text-ink-300 active:bg-ink-700 text-xl"
+              aria-label="返回首页"
+            >
+              ‹
+            </button>
+          )}
           <div className="flex items-center gap-2.5 shrink-0">
             {/* 朱砂印章 logo（墨·朱砂 v2） */}
             <div
@@ -489,7 +514,7 @@ export default function Layout() {
             <h1 className="hidden sm:block font-brush text-bone tracking-wide">历史探索者</h1>
           </div>
           <SearchBar />
-          {/* 视图切换按钮组 —— 窄屏移到第二行（见下），宽屏留在第一行 */}
+          {/* 视图切换按钮组 —— Web 专用；App 用底部 Tab 代替 */}
           <div className="hidden sm:flex rounded-lg bg-paper-card/60 border border-ink-400/40 overflow-hidden shrink-0 ml-auto">
             <button
               className={`px-2.5 py-1.5 text-xs shrink-0 whitespace-nowrap transition-colors ${
@@ -629,9 +654,10 @@ export default function Layout() {
         </div>
       </header>
 
-      {/* 窄屏导航行：视图切换 + 复习 —— 横向滚动，避免挤爆 */}
+      {/* 窄屏导航行：视图切换 + 复习 —— 横向滚动，避免挤爆
+          App 版隐藏：这些入口已由底部 Tab 栏承载 */}
       <nav
-        className="sm:hidden flex items-center gap-2 px-3 py-1.5 border-b border-ink-400/40 bg-paper-warm/60 overflow-x-auto"
+        className={`sm:hidden flex items-center gap-2 px-3 py-1.5 border-b border-ink-400/40 bg-paper-warm/60 overflow-x-auto ${isApp ? 'hidden' : ''}`}
         style={{ scrollbarWidth: 'none' }}
       >
         <div className="flex rounded-lg bg-paper-card/60 border border-ink-400/40 overflow-hidden shrink-0">
@@ -695,12 +721,37 @@ export default function Layout() {
       {/* 中间：主区域 + 详情面板 */}
       <main className="flex-1 min-h-0 flex relative overflow-hidden">
         <div className="flex-1 min-w-0 min-h-0 relative overflow-hidden">
-          {showHome ? (
+          {/* App 版「板块」Tab —— 分类列表页 */}
+          {isApp && appTab === 'sectors' ? (
+            <AppSectorList
+              onNavigate={action => {
+                dispatch(action)
+                setAppTab('home')
+              }}
+              onOpenFlashcards={() => {
+                dispatch({ type: 'OPEN_FLASHCARDS' })
+                setAppTab('home')
+              }}
+              onOpenNotes={() => {
+                dispatch({ type: 'OPEN_OVERVIEW' })
+                setAppTab('home')
+              }}
+              onOpenGoal={() => {
+                dispatch({ type: 'OPEN_GOAL_SETTINGS' })
+                setAppTab('home')
+              }}
+              onOpenApiKeys={() => {
+                useApiKeysStore.getState().setModalOpen(true)
+                setAppTab('home')
+              }}
+            />
+          ) : showHome ? (
             <Dashboard
               isActive={showHome}
               onEnterMap={() => {
                 setViewMode('map')
                 dispatch({ type: 'OPEN_MAP' })
+                if (isApp) setAppTab('map')
               }}
               onEnterPath={(pathId, eraId) => {
                 const action = pathEntryToAction(pathId, eraId)
@@ -819,6 +870,36 @@ export default function Layout() {
         <footer className="relative z-10">
           <Timeline />
         </footer>
+      )}
+
+      {/* App 版底部 Tab 栏 —— 替代 Web 版的顶栏按钮组 */}
+      {isApp && (
+        <AppTabBar
+          active={appTab}
+          dueCount={dueCount}
+          todayCount={todayCount}
+          target={goalTarget}
+          onChange={tab => {
+            switch (tab) {
+              case 'home':
+                dispatch({ type: 'OPEN_HOME' })
+                setAppTab('home')
+                break
+              case 'map':
+                setViewMode('map')
+                dispatch({ type: 'OPEN_MAP' })
+                setAppTab('map')
+                break
+              case 'flashcards':
+                dispatch({ type: 'OPEN_FLASHCARDS' })
+                setAppTab('home')
+                break
+              case 'sectors':
+                setAppTab('sectors')
+                break
+            }
+          }}
+        />
       )}
 
       {/* 学习目标设置浮层 */}

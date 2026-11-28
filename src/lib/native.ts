@@ -15,9 +15,20 @@ import { Keyboard } from '@capacitor/keyboard'
 import { Haptics, ImpactStyle } from '@capacitor/haptics'
 import { SplashScreen } from '@capacitor/splash-screen'
 
-/** 是否运行在原生容器内（Android/iOS） */
+/**
+ * 是否运行在原生容器内（Android/iOS）
+ *
+ * 也可通过 URL 参数 `?app=1` 强制开启 —— 便于在浏览器里预览/验证
+ * App 版布局（底部 Tab、分类列表页），无需真机。
+ */
 export function isNative(): boolean {
-  return Capacitor.isNativePlatform()
+  if (Capacitor.isNativePlatform()) return true
+  if (typeof window === 'undefined') return false
+  try {
+    return new URLSearchParams(window.location.search).get('app') === '1'
+  } catch {
+    return false
+  }
 }
 
 /** 平台标识：'android' | 'ios' | 'web' */

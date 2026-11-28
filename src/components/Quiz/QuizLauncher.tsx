@@ -9,6 +9,7 @@ import QuizSession from './QuizSession'
 import QuizManager from './QuizManager'
 import { useQuizStore } from '@/store/useQuizStore'
 import { useDraggableFab } from '@/hooks/useDraggableFab'
+import { fabBottomOffset } from '@/utils/fabOffset'
 
 export default function QuizLauncher() {
   const [panelOpen, setPanelOpen] = useState(false)
@@ -23,7 +24,9 @@ export default function QuizLauncher() {
 
   const fabPos = useDraggableFab({
     storageKey: 'quiz-fab-pos',
-    initial: { right: 16, bottom: 70 },  // 默认位于 AI 按钮上方
+    // 默认位于 AI 按钮上方；App 版还要避开底部 Tab 栏
+    initial: { right: 16, bottom: fabBottomOffset(70) },
+    minBottom: fabBottomOffset(8),
   })
 
   return (

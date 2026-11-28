@@ -16,6 +16,7 @@ import { useMapLayersStore } from '@/store/useMapLayersStore'
 import { getActiveErasAtYear } from '@/utils/geo'
 import { formatYear, formatYearShort } from '@/utils/time'
 import { audioEngine } from '@/utils/audioEngine'
+import { fabBottomOffset } from '@/utils/fabOffset'
 import { CATEGORY_COLORS, type EventCategory, type HistoricalEvent } from '@/types'
 import erasData from '@/data/eras.json'
 import eventsData from '@/data/events.json'
@@ -121,10 +122,11 @@ export default function EraRail({ hidePanel = false }: { hidePanel?: boolean }) 
 
   return (
     <>
-    {/* 窄屏：抽屉把手（浮在地图右下角） */}
+    {/* 窄屏：抽屉把手（浮在地图右下角）
+        底部偏移需避开：时间轴(178+30) + App 版 Tab 栏(56) */}
     <button
       className="sm:hidden fixed right-3 z-30 h-11 px-4 rounded-full bg-vermilion-500/85 text-parchment-50 text-sm flex items-center gap-1.5 shadow-lg active:bg-vermilion-500"
-      style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 196px)' }}
+      style={{ bottom: `calc(env(safe-area-inset-bottom, 0px) + ${fabBottomOffset(208)}px)` }}
       onClick={() => { audioEngine.playClick(); setDrawerOpen(true) }}
       aria-label="打开时代栏"
     >

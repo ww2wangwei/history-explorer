@@ -917,6 +917,12 @@ function FilmstripGallery({
   const containerRef = useRef<HTMLDivElement>(null)
   const [activeId, setActiveId] = useState<string | null>(paths[0]?.id ?? null)
 
+  // 触屏设备：没有 hover，卡片需要「点一下展开，再点一下进入」
+  const isTouch = useMemo(
+    () => typeof window !== 'undefined' && window.matchMedia?.('(hover: none)').matches === true,
+    [],
+  )
+
   // 入场：所有卡从下方淡入
   useEffect(() => {
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -934,6 +940,13 @@ function FilmstripGallery({
   }, [])
 
   const handleClick = (id: string) => {
+    // 触屏：首次点击只展开卡片（让它露出标题与说明），再次点击才进入
+    // 原因：窄屏下卡片默认只有 48px，直接进入会误触；
+    //      而展开后卡片占 ~38vw，内容可见可读。
+    if (isTouch && activeId !== id) {
+      setActiveId(id)
+      return
+    }
     if (id === 'ladder') onEnterLadder()
     else if (id === 'timeline') onOpenEraList()
     else if (id === 'learningCenter') onOpenLearningCenter?.()
@@ -965,14 +978,19 @@ function FilmstripGallery({
             <button
               key={p.id}
               onMouseEnter={() => setActiveId(p.id)}
+              onPointerDown={e => {
+                // 触屏没有 hover：按下即激活，卡片展开后才点得到内容
+                if (e.pointerType === 'touch') setActiveId(p.id)
+              }}
               onClick={() => handleClick(p.id)}
               className="group relative h-full rounded-xl overflow-hidden text-left focus:outline-none"
               style={{
                 // ⚡ 默认态：flex:1 1 0（自动均分父容器宽度），14 张卡全可见
                 // 激活态：固定 ~38vw 让位，活动卡大、其余小
+                // 触屏：激活卡放宽到 ~78vw —— 38vw 在手机上文字放不下
                 flex: isActive ? '0 0 auto' : '1 1 0',
-                width: isActive ? 'min(420px, 38vw)' : undefined,
-                minWidth: isActive ? 'min(420px, 38vw)' : '48px',
+                width: isActive ? (isTouch ? '78vw' : 'min(420px, 38vw)') : undefined,
+                minWidth: isActive ? (isTouch ? '78vw' : 'min(420px, 38vw)') : '48px',
                 transition:
                   'flex 0.65s cubic-bezier(0.2, 0.8, 0.3, 1), width 0.65s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.5s ease, min-width 0.65s ease',
                 background: 'rgb(var(--bg-card-rgb) / 0.85)',

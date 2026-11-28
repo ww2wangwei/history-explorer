@@ -20,18 +20,30 @@ interface UseDraggableFabOptions {
   storageKey: string
   /** 初始位置（未保存时使用） */
   initial?: FabPosition
+  /**
+   * 最小底部距离（px）—— 按钮不会被拖到比这更靠下的位置。
+   * App 版底部有 Tab 栏，按钮拖进去就点不到了。
+   */
+  minBottom?: number
 }
 
-export function useDraggableFab({ storageKey, initial = { right: 16, bottom: 16 } }: UseDraggableFabOptions) {
+export function useDraggableFab({
+  storageKey,
+  initial = { right: 16, bottom: 16 },
+  minBottom = 8,
+}: UseDraggableFabOptions) {
   const [pos, setPos] = useState<FabPosition>(() => {
     try {
       const raw = localStorage.getItem(storageKey)
       if (raw) {
         const j = JSON.parse(raw)
-        if (typeof j.right === 'number' && typeof j.bottom === 'number') return j
+        if (typeof j.right === 'number' && typeof j.bottom === 'number') {
+          // 存储的位置可能低于当前下限（如 Web 存的旧位置 vs App 的 Tab 栏）
+          return { right: j.right, bottom: Math.max(minBottom, j.bottom) }
+        }
       }
     } catch { /* ignore */ }
-    return initial
+    return { right: initial.right, bottom: Math.max(minBottom, initial.bottom) }
   })
 
   const dragRef = useRef<{
@@ -87,7 +99,7 @@ export function useDraggableFab({ storageKey, initial = { right: 16, bottom: 16 
 
       // 边界约束
       newRight = Math.max(padding, Math.min(w - btn - padding, newRight))
-      newBottom = Math.max(padding, Math.min(h - btn - padding, newBottom))
+      newBottom = Math.max(minBottom, Math.min(h - btn - padding, newBottom))
 
       setPos({ right: newRight, bottom: newBottom })
     }
@@ -113,7 +125,7 @@ export function useDraggableFab({ storageKey, initial = { right: 16, bottom: 16 
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
     }
-  }, [pos, storageKey])
+  }, [pos, storageKey, minBottom])
 
   /** 阻止 click 事件如果发生过拖拽 */
   const suppressClickIfDragged = useCallback((e: React.MouseEvent) => {

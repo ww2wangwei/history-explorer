@@ -14,6 +14,7 @@ import type { NoteTargetKind } from '@/types/notes'
 import { useAllLearningContexts } from '@/utils/useLearningContext'
 import { streamAI, requestAI, type AIRequestHandle } from '@/utils/aiStream'
 import { useDraggableFab } from '@/hooks/useDraggableFab'
+import { fabBottomOffset } from '@/utils/fabOffset'
 import erasData from '@/data/eras.json'
 import peopleData from '@/data/people.json'
 import type { Era } from '@/types'
@@ -388,9 +389,13 @@ export default function AIChatPanel({ showFab = true, fabPosition = 'bottom-righ
   }
 
   // 浮动按钮位置（可拖拽，位置持久化到 localStorage）
+  // App 版底部有 Tab 栏，按钮要抬高否则会盖住 Tab
   const fabPos = useDraggableFab({
     storageKey: 'ai-fab-pos',
-    initial: fabPosition === 'bottom-left' ? { right: -1, bottom: 16 } : { right: 16, bottom: 16 },
+    initial: fabPosition === 'bottom-left'
+      ? { right: -1, bottom: fabBottomOffset(16) }
+      : { right: 16, bottom: fabBottomOffset(16) },
+    minBottom: fabBottomOffset(8),
   })
 
   // 全局键盘快捷键：? 键唤起 AI 面板（不与 ? 帮助冲突 — 改用 `Cmd+K` / `Ctrl+K` 唤起）

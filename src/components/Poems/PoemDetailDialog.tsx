@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePoemStore } from '@/store/usePoemStore'
 import { useJumpToMap } from '@/hooks/useJumpToMap'
 import { formatRelativeTime } from '@/utils/relativeTime'
+import BulkGenerateButton from '@/components/Flashcards/BulkGenerateButton'
 import type { Poem } from '@/types/poems'
 import { OverviewRichContent } from '@/components/ui/OverviewRichContent'
 import PoemScene from './PoemScene'
@@ -339,6 +340,11 @@ export default function PoemDetailDialog({ poem, isFavorite, onToggleFavorite, o
             <OverviewRichContent item={poem as any} />
 
             <div className="text-[10px] text-ink-300 mt-2">出处 · {poem.source}</div>
+
+            {/* 🪄 间隔重复：为本诗生成 Q→A 复习卡 */}
+            <div className="mt-3 pt-3 border-t border-ink-700/40">
+              <BulkGenerateButton source={{ kind: 'poem', id: poem.id }} variant="compact" />
+            </div>
           </section>
         </div>
       </div>

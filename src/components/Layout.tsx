@@ -470,23 +470,27 @@ export default function Layout() {
   const showTimeline = shouldShowTimeline(main)
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-ink-900 text-parchment-50 ink-wash-bg overflow-hidden">
-      {/* 顶部 Header（48px 极简） */}
-      <header className="flex items-center justify-between px-4 h-12 border-b border-ink-400/40 bg-paper-warm/80 backdrop-blur z-10">
-        <div className="flex items-center gap-3 flex-1 min-w-0">
+    <div className="h-full w-full flex flex-col bg-ink-900 text-parchment-50 ink-wash-bg overflow-hidden">
+      {/* 顶部 Header
+          - 窄屏（<640px）：两行布局 —— 第 1 行 搜索 + 主题 + 更多；第 2 行 导航按钮（横向滚动）
+          - 宽屏：单行布局，所有元素一行排开
+          原因：桌面端元素总宽约 700px+，手机 360px 必然溢出 */}
+      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between sm:px-4 h-auto sm:h-12 border-b border-ink-400/40 bg-paper-warm/80 backdrop-blur z-10">
+        <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 h-12 px-3 sm:px-0">
           <div className="flex items-center gap-2.5 shrink-0">
             {/* 朱砂印章 logo（墨·朱砂 v2） */}
             <div
               className="vermilion-seal vermilion-seal-stamped"
-              style={{ width: 36, height: 36, fontSize: 19, transform: 'rotate(-12deg)' }}
+              style={{ width: 32, height: 32, fontSize: 17, transform: 'rotate(-12deg)' }}
             >
               史
             </div>
-            <h1 className="font-brush text-bone tracking-wide">历史探索者</h1>
+            {/* 标题：窄屏让位给搜索框 */}
+            <h1 className="hidden sm:block font-brush text-bone tracking-wide">历史探索者</h1>
           </div>
           <SearchBar />
-          {/* 视图切换按钮组 */}
-          <div className="flex rounded-lg bg-paper-card/60 border border-ink-400/40 overflow-hidden shrink-0 ml-auto">
+          {/* 视图切换按钮组 —— 窄屏移到第二行（见下），宽屏留在第一行 */}
+          <div className="hidden sm:flex rounded-lg bg-paper-card/60 border border-ink-400/40 overflow-hidden shrink-0 ml-auto">
             <button
               className={`px-2.5 py-1.5 text-xs shrink-0 whitespace-nowrap transition-colors ${
                 main.mode === 'map'
@@ -619,10 +623,69 @@ export default function Layout() {
             )}
           </div>
         </div>
-        <div className="text-sm font-serif text-ink-300 shrink-0 ml-3">
+        {/* 当前年份 —— 窄屏放第一行右侧，宽屏留在原位 */}
+        <div className="hidden sm:block text-sm font-serif text-ink-300 shrink-0 ml-3">
           当前：<span className="text-vermilion-300 text-base ml-1.5">{formatYear(currentYear)}</span>
         </div>
       </header>
+
+      {/* 窄屏导航行：视图切换 + 复习 —— 横向滚动，避免挤爆 */}
+      <nav
+        className="sm:hidden flex items-center gap-2 px-3 py-1.5 border-b border-ink-400/40 bg-paper-warm/60 overflow-x-auto"
+        style={{ scrollbarWidth: 'none' }}
+      >
+        <div className="flex rounded-lg bg-paper-card/60 border border-ink-400/40 overflow-hidden shrink-0">
+          <button
+            className={`px-2.5 py-1.5 text-xs shrink-0 whitespace-nowrap transition-colors ${
+              main.mode === 'map'
+                ? 'bg-vermilion-500/30 text-vermilion-300'
+                : 'text-ink-400 active:bg-vermilion-500/30 active:text-vermilion-300'
+            }`}
+            onClick={() => {
+              audioEngine.playClick()
+              setViewMode('map')
+              dispatch({ type: 'OPEN_MAP' })
+            }}
+          >
+            🗺️ 地图
+          </button>
+          <button
+            className={`px-2.5 py-1.5 text-xs shrink-0 whitespace-nowrap transition-colors ${
+              main.mode === 'graph'
+                ? 'bg-vermilion-500/30 text-vermilion-300'
+                : 'text-ink-400 active:bg-vermilion-500/30 active:text-vermilion-300'
+            }`}
+            onClick={() => {
+              audioEngine.playClick()
+              setViewMode('graph')
+              dispatch({ type: 'OPEN_GRAPH' })
+            }}
+          >
+            🕸️ 图谱
+          </button>
+          <button
+            className={`px-2.5 py-1.5 shrink-0 whitespace-nowrap text-xs flex items-center gap-1.5 transition-colors ${
+              main.mode === 'home'
+                ? 'bg-vermilion-500/30 text-vermilion-300'
+                : 'text-ink-400 active:bg-vermilion-500/30 active:text-vermilion-300'
+            }`}
+            onClick={() => { audioEngine.playModalClose(); dispatch({ type: 'OPEN_HOME' }) }}
+          >
+            🏠 引导
+          </button>
+        </div>
+        <FlashcardsTrigger
+          dueCount={dueCount}
+          todayCount={todayCount}
+          target={goalTarget}
+          active={main.mode === 'flashcards'}
+          onClick={() => dispatch({ type: 'OPEN_FLASHCARDS' })}
+        />
+        {/* 当前年份 —— 窄屏常驻导航行末尾 */}
+        <span className="ml-auto shrink-0 text-xs font-serif text-ink-300 whitespace-nowrap">
+          <span className="text-vermilion-300 text-sm">{formatYear(currentYear)}</span>
+        </span>
+      </nav>
 
       {/* AmbientBackground 动态背景 */}
       <AmbientBackground />
@@ -651,17 +714,21 @@ export default function Layout() {
           ) : (
             <div className="w-full h-full flex">
               <div className="flex-1 min-w-0 relative">{renderMain()}</div>
-              {/* 右侧时代栏：仅地图模式显示（地图为主角，时间上下文收进侧栏） */}
-              {main.mode === 'map' && !showDetailPanel && <EraRail />}
+              {/* 右侧时代栏：地图模式常驻
+                  - 宽屏：详情面板打开时隐藏侧栏体（480px + 280px 会挤爆桌面宽度）
+                  - 窄屏：始终挂载 —— 它是抽屉，不占布局空间；否则详情面板一打开，
+                    用户就再也进不去时代栏了 */}
+              {main.mode === 'map' && <EraRail hidePanel={showDetailPanel} />}
             </div>
           )}
         </div>
 
-        {/* 右侧详情面板 */}
+        {/* 右侧详情面板
+            - 窄屏：绝对定位全屏覆盖（480px 在 360px 屏上会挤爆主区）
+            - 宽屏：右侧固定 480px 侧栏 */}
         {showDetailPanel && (
           <aside
-            className="border-l border-ink-600 bg-ink-800/95 backdrop-blur overflow-hidden flex flex-col flex-shrink-0 min-h-0"
-            style={{ width: '480px' }}
+            className="absolute inset-0 z-20 w-full sm:relative sm:inset-auto sm:z-auto sm:w-[480px] border-l border-ink-600 bg-ink-800/95 backdrop-blur overflow-hidden flex flex-col flex-shrink-0 min-h-0"
           >
             <div className="flex items-center border-b border-ink-600 text-xs bg-ink-800">
               {bothSelected ? (

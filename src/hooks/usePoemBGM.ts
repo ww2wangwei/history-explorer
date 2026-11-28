@@ -6,8 +6,9 @@
  * - 提供 toggle / start / stop / volume / setVolume
  */
 import { useEffect, useRef, useState } from 'react'
+import { resolveAsset } from '@/utils/asset'
 
-const SRC = '/poems/audio/bg.mp3'
+const SRC = resolveAsset('/poems/audio/bg.mp3')
 const VOLUME_KEY = 'poem-bgm-volume'
 const DEFAULT_VOLUME = 18
 

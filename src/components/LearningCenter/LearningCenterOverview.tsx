@@ -12,7 +12,7 @@
  *   - 不破坏 7 个原 store，只是聚合展示
  *   - 所有数据从 useLearningActivityStore + useFavoritesStore + useLearningPathStore 派生
  */
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import OverviewLayout from '@/components/ui/OverviewLayout'
 import { audioEngine } from '@/utils/audioEngine'
 import ModalShell from '@/components/ui/Modal'
@@ -26,27 +26,159 @@ import { MUSIC } from '@/data/allMusic'
 import poemsData from '@/data/poems.json'
 import { MYTHOLOGIES } from '@/data/mythologies'
 import { TRADITIONS } from '@/data/traditions'
+import erasData from '@/data/eras.json'
+import peopleData from '@/data/people.json'
+import eventsData from '@/data/events.json'
+import cultureEventsData from '@/data/culture-events.json'
+import civilizationsData from '@/data/civilizations-comparison.json'
+import artData from '@/data/western-art-60-lessons.json'
+import worldHistoryData from '@/data/youth-world-history.json'
+import questionsData from '@/data/questions.json'
+import { MAJOR_WARS } from '@/data/majorWars'
+import { ALL_GEO_FEATURES } from '@/data/geographic-features'
+import { HISTORIC_PLACES } from '@/data/historic-places'
 import MasteryRing from './MasteryRing'
 import ActivityChart from './ActivityChart'
 import { useCrossSectorRecommendation } from '@/hooks/useCrossSectorRecommendation'
 import { useJumpToItem } from '@/hooks/useJumpToItem'
+import { useCardsStore } from '@/store/useCardsStore'
+import { generateAllForKind } from '@/utils/cardGenerator'
+import { CARD_KIND_LABELS, CARD_KIND_EMOJI, type CardKind } from '@/types/flashcards'
+import { isDue } from '@/utils/sm2'
 
 interface Props {
   isActive: boolean
   onClose: () => void
 }
 
-type TabId = 'overview' | 'recommend' | 'mastery' | 'favorites' | 'stats'
+type TabId = 'overview' | 'recommend' | 'mastery' | 'favorites' | 'stats' | 'cards'
 
 const TAB_LIST: { id: TabId; label: string; icon: string }[] = [
   { id: 'overview',   label: '总览',   icon: '📊' },
   { id: 'recommend',  label: '推荐',   icon: '🎯' },
   { id: 'mastery',    label: '掌握度', icon: '🎓' },
   { id: 'favorites',  label: '收藏',   icon: '⭐' },
+  { id: 'cards',      label: '复习卡', icon: '🃏' },
   { id: 'stats',      label: '统计',   icon: '📈' },
 ]
 
+const VALID_TABS = new Set<string>(TAB_LIST.map(t => t.id))
+const TAB_STORAGE_KEY = 'history-explorer:learning-center:tab'
+
+/** 从 sessionStorage 读取上次活跃 tab，无效值时回退到 'overview' */
+function loadSavedTab(): TabId {
+  if (typeof window === 'undefined') return 'overview'
+  const saved = sessionStorage.getItem(TAB_STORAGE_KEY)
+  if (saved && VALID_TABS.has(saved)) return saved as TabId
+  return 'overview'
+}
+
 const POEMS = (poemsData as unknown as { poems: { id: string; title: string }[] }).poems
+
+// ====================== itemId → 中文名 解析器 ======================
+// 单例 Map：构建一次，所有 tab 复用 O(1) 查询
+
+interface TitleEntry { id: string; name?: string; title?: string }
+
+const TITLE_MAPS: Record<string, Map<string, string>> = {
+  timeline:        new Map<string, string>(),
+  crossReference:  new Map<string, string>(),
+  eraDetail:       new Map<string, string>(),
+  review:          new Map<string, string>(),
+  allFigures:      new Map<string, string>(),
+  allWars:         new Map<string, string>(),
+  allCultures:     new Map<string, string>(),
+  allGeography:    new Map<string, string>(),
+  allPoems:        new Map<string, string>(),
+  civilizations:   new Map<string, string>(),
+  allArts:         new Map<string, string>(),
+  worldHistory:    new Map<string, string>(),
+  timeTravel:      new Map<string, string>(),
+  allQuestions:    new Map<string, string>(),
+  allMythologies:  new Map<string, string>(),
+  allTraditions:   new Map<string, string>(),
+  allMusic:        new Map<string, string>(),
+  allThoughts:     new Map<string, string>(),
+  allReligion:     new Map<string, string>(),
+  allTechnology:   new Map<string, string>(),
+  learningCenter:  new Map<string, string>(),
+}
+
+/** 把 [{id, name}] 或 [{id, title}] 灌进指定 Map */
+function fillMap(map: Map<string, string>, items: TitleEntry[], key: 'name' | 'title' = 'name') {
+  for (const it of items) {
+    const v = it[key] ?? it.name ?? it.title
+    if (v) map.set(it.id, v)
+  }
+}
+
+// 朝代
+fillMap(TITLE_MAPS.timeline, erasData as unknown as TitleEntry[])
+// eraDetail 也用朝代数据
+fillMap(TITLE_MAPS.eraDetail, erasData as unknown as TitleEntry[])
+// crossReference = events.json
+fillMap(TITLE_MAPS.crossReference, eventsData as unknown as TitleEntry[], 'title')
+// 人物
+fillMap(TITLE_MAPS.allFigures, peopleData as unknown as TitleEntry[])
+// 战争（MajorWar 用 key 作为 id）
+for (const w of MAJOR_WARS) TITLE_MAPS.allWars.set(w.key, w.title)
+// 文化（culture-events.json → title）
+fillMap(TITLE_MAPS.allCultures, cultureEventsData as unknown as TitleEntry[], 'title')
+// 地理（SEAS/LAKES/RIVERS/...）
+for (const arr of Object.values(ALL_GEO_FEATURES)) {
+  for (const g of arr) TITLE_MAPS.allGeography.set(g.id, g.name)
+}
+// 诗词
+fillMap(TITLE_MAPS.allPoems, POEMS as unknown as TitleEntry[], 'title')
+// 文明对比（sections）
+for (const s of (civilizationsData as { sections: { id: string; title: string }[] }).sections) {
+  TITLE_MAPS.civilizations.set(s.id, s.title)
+}
+// 艺术（western-art-60-lessons.lessons）
+for (const l of (artData as { lessons: { id: string; title: string }[] }).lessons) {
+  TITLE_MAPS.allArts.set(l.id, l.title)
+}
+// 世界史（youth-world-history.lessons）
+for (const l of (worldHistoryData as { lessons: { id: string; title: string }[] }).lessons) {
+  TITLE_MAPS.worldHistory.set(l.id, l.title)
+}
+// 题目
+fillMap(TITLE_MAPS.allQuestions, questionsData as unknown as TitleEntry[], 'title')
+// 神话
+fillMap(TITLE_MAPS.allMythologies, MYTHOLOGIES as unknown as TitleEntry[], 'title')
+// 传统
+fillMap(TITLE_MAPS.allTraditions, TRADITIONS as unknown as TitleEntry[], 'title')
+// 音乐
+fillMap(TITLE_MAPS.allMusic, MUSIC as unknown as TitleEntry[])
+// 思想
+fillMap(TITLE_MAPS.allThoughts, THINKERS as unknown as TitleEntry[])
+// 宗教
+fillMap(TITLE_MAPS.allReligion, RELIGIONS as unknown as TitleEntry[])
+// 科技
+fillMap(TITLE_MAPS.allTechnology, TECHNOLOGIES as unknown as TitleEntry[])
+// timeTravel 复用 historic-places
+for (const p of HISTORIC_PLACES) TITLE_MAPS.timeTravel.set(p.id, p.name)
+
+/** 给定 sector + itemId，返回中文标题；找不到时回退到原始 id */
+function resolveTitle(sector: string, itemId: string): string {
+  return TITLE_MAPS[sector]?.get(itemId) ?? itemId
+}
+
+/** 旧 store 里用的 itemId 集合 → 板块 id（用于 FavoritesTab 的 kind 解析） */
+const KIND_TO_SECTOR: Record<FavoriteKind, PathId> = {
+  thinker:    'allThoughts',
+  religion:   'allReligion',
+  technology: 'allTechnology',
+  musicItem:  'allMusic',
+  poem:       'allPoems',
+  tradition:  'allTraditions',
+  myth:       'allMythologies',
+  art:        'allArts',
+  war:        'allWars',
+  figure:     'allFigures',
+  era:        'timeline',
+  event:      'crossReference',
+}
 
 /** PathId → 板块显示信息 */
 interface SectorMeta { label: string; color: string; emoji: string; kind?: FavoriteKind }
@@ -101,7 +233,12 @@ function relTime(at: number): string {
 }
 
 export default function LearningCenterOverview({ isActive, onClose }: Props) {
-  const [tab, setTab] = useState<TabId>('overview')
+  const [tab, setTab] = useState<TabId>(loadSavedTab)
+
+  // tab 切换时持久化到 sessionStorage（用户从"推荐"跳转出去再回来时能恢复）
+  useEffect(() => {
+    sessionStorage.setItem(TAB_STORAGE_KEY, tab)
+  }, [tab])
 
   const toolbar = (
     <div className="flex flex-wrap items-center gap-1">
@@ -143,6 +280,7 @@ export default function LearningCenterOverview({ isActive, onClose }: Props) {
         {tab === 'recommend' && <RecommendTab />}
         {tab === 'mastery' && <MasteryTab />}
         {tab === 'favorites' && <FavoritesTab />}
+        {tab === 'cards' && <CardsTab />}
         {tab === 'stats' && <StatsTab />}
       </OverviewLayout>
     </ModalShell>
@@ -217,7 +355,7 @@ function OverviewTab() {
                   <span className="shrink-0">{meta?.emoji ?? '📚'}</span>
                   <span className="text-ink-300">{meta?.label ?? e.sector}</span>
                   <span className="text-ink-500 shrink-0">·</span>
-                  <span className="text-parchment-50 truncate">{e.itemId}</span>
+                  <span className="text-parchment-50 truncate">{resolveTitle(e.sector, e.itemId)}</span>
                   <span className="ml-auto text-[10px] text-ink-500 uppercase">{e.kind}</span>
                 </div>
               )
@@ -231,7 +369,7 @@ function OverviewTab() {
 
 function RecommendTab() {
   const rec = useCrossSectorRecommendation()
-  const jumpToItem = useJumpToItem()
+  const jumpToItem = useJumpToItem({ fromLearningCenter: true })
 
   // 多条候选（用 sector 池但挑出 3-5 个不同板块的代表）
   const candidates = useMemo(() => {
@@ -421,8 +559,8 @@ function FavoritesTab() {
               </h4>
               <div className="flex flex-wrap gap-1.5">
                 {ids.map(id => (
-                  <span key={id} className="px-2 py-1 rounded-full text-xs bg-ink-700/60 border border-ink-600 text-parchment-50/85">
-                    {id}
+                  <span key={id} className="px-2 py-1 rounded-full text-xs bg-ink-700/60 border border-ink-600 text-parchment-50/85" title={id}>
+                    {resolveTitle(KIND_TO_SECTOR[k], id)}
                   </span>
                 ))}
               </div>
@@ -460,6 +598,392 @@ function StatsTab() {
         }, {} as Record<string, number>)).length)} sub="个板块有活动" />
       </div>
     </div>
+  )
+}
+
+function CardsTab() {
+  // 13 种 kind 的卡片统计
+  const allCards = useCardsStore(s => s.cards)
+  const addCards = useCardsStore(s => s.addCards)
+  const removeCard = useCardsStore(s => s.removeCard)
+
+  // 列表 / 鞋盒视图切换
+  const [view, setView] = useState<'list' | 'box'>('box')
+
+  // 当前展开的卡片 id（用于显示答案 —— Nicky Case: 先回忆再看答案）
+  const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set())
+  const toggleReveal = (id: string) => {
+    setRevealedIds(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const cardList = Object.values(allCards)
+  const totalCount = cardList.length
+  // isDue 现在依赖 now，但 since Date.now 每次 render 都不一样，
+  // 改成基于 card.nextReviewAt 静态判断（nextReviewAt <= 上次锁定的"现在"）；
+  // 这里把"现在"用最近一张卡的 nextReviewAt 上界估算，简单起见用 max(0) 即到期即新卡
+  const dueCount = cardList.filter(c => c.nextReviewAt <= Date.now()).length
+  const masteredCount = cardList.filter(c => c.interval >= 21).length  // 21+ 天算掌握
+
+  // 按 kind 聚合
+  const byKind = useMemo(() => {
+    const acc: Record<CardKind, number> = {
+      era: 0, event: 0, figure: 0,
+      poem: 0, myth: 0, thought: 0, religion: 0, technology: 0,
+      war: 0, culture: 0, art: 0, worldHistory: 0, place: 0, civilization: 0, tradition: 0, music: 0,
+      quickEvent: 0,
+    }
+    for (const c of cardList) acc[c.source.kind]++
+    return acc
+  }, [cardList])
+
+  const handleFillKind = (kind: CardKind) => {
+    const inputs = generateAllForKind(kind)
+    if (inputs.length === 0) {
+      alert(`${CARD_KIND_LABELS[kind]} 暂无数据可生成`)
+      return
+    }
+    addCards(inputs)
+  }
+
+  /** 一键清空所有卡（用于重新生成新模板的卡） */
+  const handleClearAll = () => {
+    if (cardList.length === 0) {
+      alert('卡片库为空，无需清空')
+      return
+    }
+    if (!confirm(`确定清空所有 ${cardList.length} 张卡？\n\n清空后需要重新点击各 kind 的"🪄 补全"按钮重新生成。`)) return
+    // 逐个删除（store 没有批量删所有）
+    for (const c of cardList) removeCard(c.id)
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* 顶部指标 */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <MetricCard label="总卡片" value={String(totalCount)} sub="已生成" />
+        <MetricCard label="今日到期" value={String(dueCount)} sub="待复习" />
+        <MetricCard label="已掌握" value={String(masteredCount)} sub="≥21 天" />
+        <MetricCard label="覆盖 kind" value={String(Object.values(byKind).filter(v => v > 0).length)} sub={`/ 13`} />
+      </div>
+
+      {cardList.length > 0 && (
+        <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-amber-900/20 border border-amber-700/40">
+          <div className="text-xs text-amber-200">
+            💡 卡片模板已升级为"小卡片"原则（答 = 一句话 / 一个时间 / 一个地点）· 旧的整段描述卡建议清空后重新生成
+          </div>
+          <button
+            onClick={handleClearAll}
+            className="px-3 py-1 text-xs rounded bg-red-900/40 hover:bg-red-900/60 border border-red-700/50 text-red-200 transition-colors"
+            title="清空所有卡以便用新模板重新生成"
+          >
+            🗑 清空所有卡
+          </button>
+        </div>
+      )}
+
+      <div className="text-xs text-ink-400 leading-relaxed px-1">
+        💡 应用 <a className="text-vermilion-300 underline" href="https://ncase.me/remember/zh.html" target="_blank" rel="noreferrer">Nicky Case 间隔重复法</a>：
+        点击"补全"可一键为该板块生成 Q→A 卡片；回到 Dashboard 点"🎯 今日复习"卡片即可按 SM-2 算法复习。
+      </div>
+
+      {/* 13 种 kind 分组 */}
+      <section>
+        <h3 className="font-serif text-bone text-lg mb-3 tracking-wider">📚 13 种 kind 卡片库</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          {(Object.keys(CARD_KIND_LABELS) as CardKind[]).map(kind => {
+            const count = byKind[kind]
+            const label = CARD_KIND_LABELS[kind]
+            const emoji = CARD_KIND_EMOJI[kind]
+            return (
+              <div
+                key={kind}
+                className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-ink-700/40 border border-ink-600/40 hover:border-vermilion-500/40 transition-colors"
+              >
+                <span className="text-2xl shrink-0">{emoji}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm text-bone font-serif">{label}</div>
+                  <div className="text-[10px] text-ink-400">{count > 0 ? `${count} 张卡片` : '暂无'}</div>
+                </div>
+                <button
+                  onClick={() => handleFillKind(kind)}
+                  className="px-2.5 py-1 text-xs rounded bg-violet-700/30 hover:bg-violet-700/50 border border-violet-600/50 text-violet-200 transition-colors"
+                  title="批量生成所有该 kind 的 Q→A 卡片"
+                >
+                  🪄 补全
+                </button>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* 视图切换 */}
+      {cardList.length > 0 && (
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => setView('box')}
+            className={`px-2.5 py-1 rounded-full text-[10px] transition-colors ${
+              view === 'box'
+                ? 'bg-violet-700/40 border border-violet-600/40 text-violet-200'
+                : 'bg-ink-700/40 text-ink-300 hover:bg-ink-600/60 border border-transparent'
+            }`}
+          >
+            🗳️ 鞋盒视图
+          </button>
+          <button
+            onClick={() => setView('list')}
+            className={`px-2.5 py-1 rounded-full text-[10px] transition-colors ${
+              view === 'list'
+                ? 'bg-violet-700/40 border border-violet-600/40 text-violet-200'
+                : 'bg-ink-700/40 text-ink-300 hover:bg-ink-600/60 border border-transparent'
+            }`}
+          >
+            📃 列表视图
+          </button>
+          <span className="text-[10px] text-ink-500 ml-2">
+            {view === 'box' ? 'Nicky Case 鞋盒法：按 SM-2 间隔分箱 · 答对右移，答错左移' : '按生成时间倒序'}
+          </span>
+        </div>
+      )}
+
+      {/* 鞋盒视图 */}
+      {cardList.length > 0 && view === 'box' && (
+        <ShoeboxView
+          cards={cardList}
+          revealedIds={revealedIds}
+          onToggleReveal={toggleReveal}
+          onRemove={(id) => { const n = new Set(revealedIds); n.delete(id); setRevealedIds(n); removeCard(id) }}
+          onReviewBucket={(bucketKey, label) => {
+            const moved = useCardsStore.getState().markBucketDue(bucketKey)
+            if (moved > 0) {
+              alert(`已把 ${moved} 张"${label}"卡片加入"今日到期"格。\n请去"复习"tab 一键清空它们！`)
+            }
+          }}
+        />
+      )}
+
+      {/* 最近生成的卡 */}
+      {cardList.length > 0 && view === 'list' && (
+        <section>
+          <h3 className="font-serif text-bone text-lg mb-3 tracking-wider">📇 最近卡片（按时间）</h3>
+          <p className="text-[10px] text-ink-400 mb-2">提示：先在心里回忆答案，再点"显示答案"对照 · 列表中不直接显示答案，强迫主动回忆</p>
+          <div className="space-y-1 max-h-[400px] overflow-y-auto scrollbar-thin">
+            {cardList
+              .slice()
+              .sort((a, b) => b.createdAt - a.createdAt)
+              .slice(0, 30)
+              .map(c => {
+                const revealed = revealedIds.has(c.id)
+                return (
+                  <div
+                    key={c.id}
+                    className="flex items-start gap-2 px-3 py-2 rounded-lg bg-ink-800/40 border border-ink-700/40 hover:border-ink-600 group"
+                  >
+                    <span className="text-lg shrink-0">{CARD_KIND_EMOJI[c.source.kind]}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs text-ink-300">
+                        <span className="px-1.5 py-0.5 rounded bg-violet-700/30 border border-violet-600/40 text-violet-200 mr-1.5">
+                          {CARD_KIND_LABELS[c.source.kind]}
+                        </span>
+                        <span className="text-ink-400">{c.template ?? '手动'}</span>
+                        <span className="text-ink-500 ml-2">
+                          {c.interval === 0 && c.repetitions === 0 ? '新卡' :
+                            c.interval === 1 ? '明天复习' :
+                            `${c.interval} 天后复习`}
+                        </span>
+                      </div>
+                      <div className="text-sm text-bone mt-0.5">{c.front}</div>
+                      {revealed ? (
+                        <div className="text-xs text-emerald-300 mt-1 px-2 py-1 rounded bg-emerald-900/20 border border-emerald-700/40">
+                          ✅ {c.back}
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => toggleReveal(c.id)}
+                          className="text-[11px] text-ink-400 hover:text-vermilion-300 transition-colors mt-1 px-2 py-0.5 rounded border border-dashed border-ink-600 hover:border-vermilion-500/60"
+                        >
+                          👁️ 显示答案
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => {
+                        const next = new Set(revealedIds)
+                        next.delete(c.id)
+                        setRevealedIds(next)
+                        removeCard(c.id)
+                      }}
+                      className="opacity-0 group-hover:opacity-100 text-ink-400 hover:text-red-400 transition-all text-sm shrink-0"
+                      title="删除"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                )
+              })}
+            {cardList.length > 30 && (
+              <div className="text-xs text-ink-500 text-center py-1">+{cardList.length - 30} 更多</div>
+            )}
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}
+
+/**
+ * ShoeboxView —— Nicky Case 鞋盒法的可视化呈现
+ *
+ * 6 个箱子按 SM-2 间隔分桶（不是按日历）：
+ *  - 📥 今日到期（due = now）：到期 / 新卡
+ *  - ⏰ 1~6 天内到期（间隔 1~6）：近期复习
+ *  - 📅 7~20 天内到期（间隔 7~20）：本周复习
+ *  - ✅ 21~60 天（间隔 21~60）：已掌握
+ *  - 🏆 60+ 天：长期掌握
+ *  - ❓ 未生成：所有数据源但还没生成卡的（提示可补全）
+ *
+ * 每张卡显示 front 摘要；hover/click 显示答案（参考 Nicky Case 主动回忆原则）
+ */
+function ShoeboxView({ cards, revealedIds, onToggleReveal, onRemove, onReviewBucket }: {
+  cards: ReturnType<typeof useCardsStore.getState>['cards'][string][]
+  revealedIds: Set<string>
+  onToggleReveal: (id: string) => void
+  onRemove: (id: string) => void
+  /** 主动复习某桶：把该桶所有卡的 nextReviewAt 设为 now（强制到期） */
+  onReviewBucket: (bucketKey: 'today' | 'soon' | 'week' | 'mastered' | 'longterm', label: string) => void
+}) {
+  const now = Date.now()
+
+  // 按 SM-2 interval 分桶（每桶存的是 string id 数组）
+  const buckets = useMemo(() => {
+    const acc: Record<string, string[]> = {
+      today: [], soon: [], week: [], mastered: [], longterm: [],
+    }
+    for (const c of cards) {
+      if (c.nextReviewAt <= now) acc.today.push(c.id)
+      else if (c.interval <= 6) acc.soon.push(c.id)
+      else if (c.interval <= 20) acc.week.push(c.id)
+      else if (c.interval <= 60) acc.mastered.push(c.id)
+      else acc.longterm.push(c.id)
+    }
+    return acc
+  }, [cards, now])
+
+  // 卡片快速查找
+  const cardMap = useMemo(() => {
+    const m = new Map<string, typeof cards[number]>()
+    for (const c of cards) m.set(c.id, c)
+    return m
+  }, [cards])
+
+  type BucketKey = 'today' | 'soon' | 'week' | 'mastered' | 'longterm'
+  const boxes: { key: BucketKey; label: string; emoji: string; color: string; intervalLabel: string }[] = [
+    { key: 'today',     label: '今日到期',  emoji: '📥', color: '#b85450', intervalLabel: '现在复习' },
+    { key: 'soon',      label: '1~6 天',   emoji: '⏰', color: '#d4856a', intervalLabel: '近期复习' },
+    { key: 'week',      label: '7~20 天',  emoji: '📅', color: '#d4a85b', intervalLabel: '本周复习' },
+    { key: 'mastered',  label: '21~60 天', emoji: '✅', color: '#5bc89a', intervalLabel: '已掌握' },
+    { key: 'longterm',  label: '60+ 天',   emoji: '🏆', color: '#5b9bc8', intervalLabel: '长期掌握' },
+  ]
+
+  return (
+    <section>
+      <div className="text-xs text-ink-400 mb-2">
+        按 SM-2 interval 分箱 · 答对往右移一格，答错回到"今日到期" · 格子越多 = 掌握越牢
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+        {boxes.map(box => {
+          const ids = buckets[box.key]
+          return (
+            <div
+              key={box.key}
+              className="rounded-lg border-2 overflow-hidden"
+              style={{ borderColor: box.color + '60', background: box.color + '10' }}
+            >
+              {/* 格子标题 */}
+              <div
+                className="px-2.5 py-2 flex items-center justify-between"
+                style={{ background: box.color + '30' }}
+              >
+                <div className="flex items-center gap-1.5">
+                  <span className="text-base">{box.emoji}</span>
+                  <span className="text-xs font-serif text-bone">{box.label}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <span
+                    className="text-[10px] px-1.5 py-0.5 rounded tabular-nums"
+                    style={{ background: box.color + '40', color: box.color }}
+                  >
+                    {ids.length}
+                  </span>
+                  {ids.length > 0 && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); onReviewBucket(box.key, box.label) }}
+                      className="text-[10px] px-1.5 py-0.5 rounded border bg-ink-800/80 hover:bg-ink-700 text-bone border-ink-600 hover:border-vermilion-500/60 transition-colors"
+                      title={`把本箱 ${ids.length} 张卡片立即加入复习队列`}
+                    >
+                      ▶ 复习
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="text-[9px] text-ink-400 px-2.5 py-1 border-b border-ink-700/40">
+                {box.intervalLabel}
+              </div>
+
+              {/* 卡片堆（迷你） */}
+              <div className="p-1.5 space-y-1 min-h-[80px] max-h-[260px] overflow-y-auto scrollbar-thin">
+                {ids.length === 0 ? (
+                  <div className="text-[10px] text-ink-500 italic px-2 py-2 text-center">
+                    （空）
+                  </div>
+                ) : (
+                  ids.slice(0, 8).map(id => {
+                    const c = cardMap.get(id)
+                    if (!c) return null
+                    const revealed = revealedIds.has(id)
+                    return (
+                      <div
+                        key={id}
+                        className="group rounded px-2 py-1.5 bg-ink-800/80 border border-ink-700/60 hover:border-vermilion-500/60 transition-all cursor-pointer"
+                        onClick={() => onToggleReveal(id)}
+                        title={c.front}
+                      >
+                        <div className="flex items-baseline gap-1">
+                          <span className="text-[10px] shrink-0">{CARD_KIND_EMOJI[c.source.kind]}</span>
+                          <div className="text-[11px] text-bone truncate flex-1">
+                            {c.front}
+                          </div>
+                          <button
+                            onClick={(e) => { e.stopPropagation(); onRemove(id) }}
+                            className="opacity-0 group-hover:opacity-100 text-ink-500 hover:text-red-400 text-[10px] transition-all shrink-0"
+                            title="删除"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                        {revealed && (
+                          <div className="text-[10px] text-emerald-300 mt-1 px-1.5 py-0.5 rounded bg-emerald-900/30 border border-emerald-700/40">
+                            {c.back}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })
+                )}
+                {ids.length > 8 && (
+                  <div className="text-[10px] text-ink-500 text-center py-0.5">+{ids.length - 8}</div>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </section>
   )
 }
 

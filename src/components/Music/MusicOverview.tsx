@@ -21,6 +21,7 @@ import {
   type MusicSubCategoryId, type MusicSubCategoryIntro, type MusicSubCategory,
 } from '@/data/allMusic'
 import { bingImage } from '@/utils/geoImage'
+import { resolveAsset } from '@/utils/asset'
 import { audioEngine } from '@/utils/audioEngine'
 import ModalShell from '@/components/ui/Modal'
 import { OverviewRichContent } from '@/components/ui/OverviewRichContent'
@@ -29,6 +30,7 @@ import { useLearningPathStore } from '@/store/useLearningPathStore'
 import { useFavoritesStore } from '@/store/useFavoritesStore'
 import DetailNavButtons from '@/components/ui/DetailNavButtons'
 import TTSButton from '@/components/ui/TTSButton'
+import BulkGenerateButton from '@/components/Flashcards/BulkGenerateButton'
 import CrossSectorRecommendationCard from '@/components/CrossSectorRecommendationCard'
 import RelatedChip from '@/components/ui/RelatedChip'
 import { lookupSectorByItemId } from '@/utils/lookupSectorByItemId'
@@ -46,7 +48,7 @@ interface Props {
   onClose: () => void
 }
 
-const DEFAULT_BGM = '/bgm/chinese-theme.mp3'
+const DEFAULT_BGM = resolveAsset('/bgm/chinese-theme.mp3')
 
 export default function MusicOverview({ isActive, onClose }: Props) {
   // ===== Hooks 必须无条件放在最顶层 =====
@@ -666,6 +668,10 @@ function MusicDetail({ item, list, onClose, onSelect }: { item: MusicItem; list:
           >
             {isFav ? '⭐' : '☆'}
           </button>
+          <div className="absolute top-3 right-32 z-20">
+            {/* 🪄 间隔重复：为本首音乐生成 Q→A 复习卡（music kind） */}
+            <BulkGenerateButton source={{ kind: 'music', id: item.id }} variant="compact" />
+          </div>
           <div className="absolute top-3 right-14 z-20">
             <TTSButton text={item.summary} title={item.name} accent={subColor} />
           </div>

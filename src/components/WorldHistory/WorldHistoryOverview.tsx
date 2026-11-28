@@ -19,6 +19,7 @@ import { audioEngine } from '@/utils/audioEngine'
 import { bingImage } from '@/utils/geoImage'
 import { resolveAsset } from '@/utils/asset'
 import { renderInline } from '@/lib/inlineMd'
+import BulkGenerateButton from '@/components/Flashcards/BulkGenerateButton'
 
 type TimelineEvent = { year: number; yearLabel?: string; event: string }
 
@@ -457,6 +458,8 @@ export default function WorldHistoryOverview({ isActive, onClose }: Props) {
           {/* 上下节导航 */}
           <div className="flex items-center justify-between pt-3 border-t border-ink-700">
             <div className="flex items-center gap-2">
+              {/* 🪄 间隔重复：为本节生成 Q→A 复习卡（worldHistory kind） */}
+              <BulkGenerateButton source={{ kind: 'worldHistory', id: active.id }} variant="compact" />
               {(() => {
                 const prev = activeIdx > 0 ? lessons[activeIdx - 1] : null
                 const next = activeIdx < lessons.length - 1 ? lessons[activeIdx + 1] : null

@@ -15,6 +15,7 @@ import { bingImage } from '@/utils/geoImage'
 import { audioEngine } from '@/utils/audioEngine'
 import ModalShell from '@/components/ui/Modal'
 import { OverviewRichContent } from '@/components/ui/OverviewRichContent'
+import BulkGenerateButton from '@/components/Flashcards/BulkGenerateButton'
 import { useRevealStagger } from '@/hooks/useReveal'
 import { useLearningActivityStore } from '@/store/useLearningActivityStore'
 import { useLearningPathStore } from '@/store/useLearningPathStore'
@@ -342,6 +343,11 @@ function ThinkerDetail({ thinker, list, onClose, onSelect }: { thinker: Thinker;
 
           {/* 富内容（复用 OverviewRichContent） */}
           <OverviewRichContent item={thinker as any} />
+
+          {/* 🪄 间隔重复：为本思想家生成 Q→A 复习卡 */}
+          <div className="mt-3 pt-3 border-t border-ink-700/40">
+            <BulkGenerateButton source={{ kind: 'thought', id: thinker.id }} variant="compact" />
+          </div>
 
           {/* 跳转其他思想家（B3：同板块走 onSelect，跨板块走 jumpToItem） */}
           {thinker.related && thinker.related.length > 0 && (

@@ -232,6 +232,36 @@
   code, kbd, samp, pre {
     font-family: theme('fontFamily.mono');
   }
+
+  /* ============ 移动端适配 ============
+     1. 安全区：刘海屏/手势条区域留白（原生包 StatusBar 不 overlay 时顶部无需，
+        但底部手势条必须避开）
+     2. 禁止双指缩放与双击放大：双轴联动靠拖拽，误缩放会破坏交互
+     3. 去除点击时的 300ms 高亮闪烁与选中框，移动端观感一致
+  */
+  body {
+    /* iOS 安全区（Android WebView 亦支持 env()，无刘海时值为 0） */
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    /* 禁用长按弹出菜单与选中（地图/时间轴需要自由拖拽） */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    /* 移动端阻止整页橡皮筋回弹，露出底层白屏 */
+    overscroll-behavior: none;
+  }
+
+  /* 交互元素：禁双击缩放 */
+  button, a, input, select, textarea {
+    touch-action: manipulation;
+  }
+
+  /* 桌面端不该被这些移动端规则影响 */
+  @media (hover: hover) and (pointer: fine) {
+    body {
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+  }
 }
 
 @layer utilities {

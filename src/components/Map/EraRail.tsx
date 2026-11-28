@@ -36,7 +36,7 @@ const REGION_LABELS: Record<string, string> = {
   other: '🌍 其他',
 }
 
-export default function EraRail() {
+export default function EraRail({ hidePanel = false }: { hidePanel?: boolean }) {
   const currentYear = useHistoryStore(s => s.currentYear)
   const setYear = useHistoryStore(s => s.setYear)
   const selectEra = useHistoryStore(s => s.selectEra)
@@ -103,22 +103,70 @@ export default function EraRail() {
     filters.regions.length > 0 ||
     filters.minImportance > 1
 
+  // 窄屏：时代栏改为右侧抽屉（280px 常驻会把 360px 屏的地图挤到只剩 80px）
+  // 宽屏：常驻侧栏，抽屉状态忽略
+  const [drawerOpen, setDrawerOpen] = useState(false)
+
+  // 抽屉打开时点外部关闭
+  useEffect(() => {
+    if (!drawerOpen) return
+    const handleClick = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setDrawerOpen(false)
+      }
+    }
+    window.addEventListener('mousedown', handleClick)
+    return () => window.removeEventListener('mousedown', handleClick)
+  }, [drawerOpen])
+
   return (
+    <>
+    {/* 窄屏：抽屉把手（浮在地图右下角） */}
+    <button
+      className="sm:hidden fixed right-3 z-30 h-11 px-4 rounded-full bg-vermilion-500/85 text-parchment-50 text-sm flex items-center gap-1.5 shadow-lg active:bg-vermilion-500"
+      style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 196px)' }}
+      onClick={() => { audioEngine.playClick(); setDrawerOpen(true) }}
+      aria-label="打开时代栏"
+    >
+      🕰️ 时代
+    </button>
+
+    {/* 窄屏：抽屉打开时的遮罩 */}
+    {drawerOpen && (
+      <div
+        className="sm:hidden fixed inset-0 z-30 bg-black/50"
+        onClick={() => setDrawerOpen(false)}
+        aria-hidden="true"
+      />
+    )}
+
     <aside
       ref={containerRef}
-      className="w-[280px] shrink-0 h-full flex flex-col border-l border-ink-400 bg-paper-warm/70 backdrop-blur overflow-hidden"
+      className={`fixed inset-y-0 right-0 z-40 w-[85vw] max-w-[320px] sm:static sm:z-auto sm:w-[280px] sm:max-w-none sm:shrink-0 sm:h-full sm:translate-x-0 flex flex-col border-l border-ink-400 bg-paper-warm/95 sm:bg-paper-warm/70 backdrop-blur overflow-hidden transition-transform duration-200 ${
+        drawerOpen ? 'translate-x-0' : 'translate-x-full'
+      } ${hidePanel ? 'sm:hidden' : ''}`}
     >
       {/* 顶部：年份 */}
       <div className="px-4 pt-4 pb-3 border-b border-ink-400">
         <div className="flex items-baseline justify-between">
           <span className="text-xs text-ink-300 uppercase tracking-wider">当前时间</span>
-          <button
-            onClick={() => { audioEngine.playClick(); resetFilters() }}
-            className={`text-[10px] underline transition-colors ${hasActiveFilters ? 'text-vermilion-300' : 'text-ink-300 hover:text-ink-200'}`}
-            title="重置筛选"
-          >
-            {hasActiveFilters ? '已筛选 · 重置' : '全部事件'}
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => { audioEngine.playClick(); resetFilters() }}
+              className={`text-[10px] underline transition-colors ${hasActiveFilters ? 'text-vermilion-300' : 'text-ink-300 hover:text-ink-200'}`}
+              title="重置筛选"
+            >
+              {hasActiveFilters ? '已筛选 · 重置' : '全部事件'}
+            </button>
+            {/* 窄屏抽屉：关闭按钮 */}
+            <button
+              onClick={() => { audioEngine.playModalClose(); setDrawerOpen(false) }}
+              className="sm:hidden w-8 h-8 -mr-1 rounded-lg border border-ink-400 text-ink-300 flex items-center justify-center text-base leading-none"
+              aria-label="关闭时代栏"
+            >
+              ✕
+            </button>
+          </div>
         </div>
         <div className="mt-1 flex items-center gap-3">
           <button
@@ -357,5 +405,6 @@ export default function EraRail() {
         </div>
       </div>
     </aside>
+    </>
   )
 }

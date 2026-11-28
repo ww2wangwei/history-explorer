@@ -19,7 +19,7 @@ function dateKey(d: Date): string {
 }
 
 function fmtShort(d: Date): string {
-  return `${d.getMonth() + 1}/${d.getDate()}`
+  return `${d.getMonth() + 1}月${d.getDate()}日`
 }
 
 export default function ActivityChart({ days = 14, color = '#c89a5b' }: Props) {

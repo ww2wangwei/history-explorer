@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { syncStatusBar } from '@/lib/native'
 
 export type Theme = 'light' | 'dark'
 
@@ -23,6 +24,8 @@ function readSystemTheme(): Theme {
 function applyTheme(t: Theme) {
   if (typeof document === 'undefined') return
   document.documentElement.setAttribute('data-theme', t)
+  // 原生包：状态栏图标颜色跟随主题（深色主题 → 浅色图标）
+  void syncStatusBar(t === 'dark' ? 'light' : 'dark')
 }
 
 interface ThemeState {

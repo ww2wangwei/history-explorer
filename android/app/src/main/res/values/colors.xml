@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 墨·朱砂 v2 深色主题，与 CSS 变量 bg-page-rgb (16 14 11) 对齐 -->
+    <color name="colorPrimary">#B8433A</color>
+    <color name="colorPrimaryDark">#100E0B</color>
+    <color name="colorAccent">#C9A557</color>
+    <color name="inkBackground">#100E0B</color>
+    <color name="inkSurface">#1A1714</color>
+    <color name="inkBorder">#332C25</color>
+</resources>

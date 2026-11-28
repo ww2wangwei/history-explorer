@@ -58,6 +58,28 @@ encode zstd gzip
 | `LadderPanel.js` | 990 KB | 196 KB | **66 KB** |
 | `countries-50m.js` | 736 KB | 223 KB | **201 KB** |
 
+## 📱 Android 原生 App
+
+项目同时提供 Web 版与 **Capacitor 8** 打包的 Android 原生应用，两者共用全部 React 代码。
+
+```bash
+npm run apk:debug      # 构建 Debug APK
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+| 项目 | 值 |
+|------|-----|
+| 应用 ID | `com.history.explorer` |
+| minSdk / targetSdk | 24 / 36 |
+| APK 大小 | ≈ 471 MB（全量离线资源） |
+
+原生包专属适配：状态栏跟随主题、键盘行为、阻止 WebView 缩放、窄屏布局
+（Header 两行 / 详情面板全屏 / 时代栏抽屉）、时间轴 Pointer Events 拖拽。
+
+完整构建说明见 **[docs/APP_BUILD.md](docs/APP_BUILD.md)**。
+
+---
+
 ## 📂 项目结构
 
 ```
@@ -75,10 +97,18 @@ src/
 │   └── eras.json      # 朝代/文明元数据
 ├── types/
 │   └── index.ts       # 类型定义
-└── utils/
-    ├── time.ts        # 年份格式化
-    ├── geo.ts         # 朝代匹配
-    └── dataLoader.ts  # 数据懒加载
+├── utils/
+│   ├── time.ts        # 年份格式化
+│   ├── geo.ts         # 朝代匹配
+│   ├── asset.ts       # 资源路径解析（base 前缀，Web/原生通用）
+│   └── dataLoader.ts  # 数据懒加载
+└── lib/
+    ├── native.ts      # 原生能力桥接（状态栏/键盘/防缩放）
+    └── amap/          # 高德地图 JS API 动态加载
+
+android/                # Capacitor Android 工程（原生包）
+capacitor.config.ts     # Capacitor 配置
+docs/APP_BUILD.md       # 原生包构建指南
 ```
 
 ## 📝 后续规划

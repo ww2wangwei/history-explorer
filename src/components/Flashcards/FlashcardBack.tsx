@@ -2,12 +2,12 @@
  * 卡片背面：target 名称 + 描述 + 4 档评级按钮
  * 支持三种 target：朝代 / 事件 / 人物
  */
-import type { Rating } from '@/types/flashcards'
-import { RATING_LABELS } from '@/types/flashcards'
+import type { Rating, CardKind } from '@/types/flashcards'
+import { RATING_LABELS, CARD_KIND_LABELS } from '@/types/flashcards'
 
 interface Props {
   targetName: string
-  targetKind: 'era' | 'event' | 'figure'
+  targetKind: CardKind
   description: string
   /** 人物模式用：额外显示 emoji + role + eraNames */
   emoji?: string
@@ -20,11 +20,7 @@ interface Props {
   onRate: (rating: Rating) => void
 }
 
-const KIND_LABEL = {
-  era: '朝代',
-  event: '事件',
-  figure: '人物',
-}
+const KIND_LABEL = CARD_KIND_LABELS
 
 const RATING_CONFIG: Array<{
   key: Rating

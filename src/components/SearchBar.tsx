@@ -72,11 +72,11 @@ export default function SearchBar() {
   }
 
   return (
-    <div className="relative w-40 md:w-52 xl:w-96">
+    <div className="relative flex-1 min-w-0 sm:w-40 sm:flex-none md:w-52 xl:w-96">
       <div className="relative">
         <input
           type="text"
-          placeholder={ready ? '搜索朝代·人物·思想·宗教·科技·音乐·诗词·神话·传统...' : '加载搜索索引...'}
+          placeholder={ready ? '搜索朝代·人物·诗词…' : '加载搜索索引...'}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)

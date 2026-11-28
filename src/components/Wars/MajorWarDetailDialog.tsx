@@ -7,6 +7,7 @@ import { useJumpToMap } from '@/hooks/useJumpToMap'
 import { lookupLocationStrict } from '@/utils/locationCoords'
 import type { MajorWar, MajorWarNode } from '@/data/majorWars'
 import { OverviewRichContent } from '@/components/ui/OverviewRichContent'
+import BulkGenerateButton from '@/components/Flashcards/BulkGenerateButton'
 
 function MajorWarDetailDialog({ mw, onClose, onSelectNode }: {
   mw: MajorWar
@@ -83,6 +84,11 @@ function MajorWarDetailDialog({ mw, onClose, onSelectNode }: {
 
           {/* 富内容 */}
           <OverviewRichContent item={mw as any} />
+
+          {/* 🪄 间隔重复：为本战争生成 Q→A 复习卡 */}
+          <div className="mt-3 pt-3 border-t border-ink-700/40">
+            <BulkGenerateButton source={{ kind: 'war', id: mw.key }} variant="compact" />
+          </div>
         </div>
 
         {/* 节点时间线 */}

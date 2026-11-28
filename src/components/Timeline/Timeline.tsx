@@ -293,23 +293,38 @@ export default function Timeline() {
     [xScale, currentYear]
   )
 
-  // 鼠标按下开始拖拽
-  const handleMouseDown = (e: React.MouseEvent) => {
-    // 不响应来自事件圆点的点击
+  // 指针按下开始拖拽（Pointer Events 统一鼠标/触摸/触控笔）
+  // 触屏上必须用 pointer 而非 mouse：移动端 WebView 不派发合成 mouse 事件给
+  // 未标记为可点击的元素，且拖拽语义与鼠标一致。
+  const handlePointerDown = (e: React.PointerEvent) => {
+    // 不响应来自事件圆点的点击（'event-hit' 是透明命中区，'event-marker' 是可见圆点）
+    // 命中区必须一起排除：否则点事件标记会同时触发「打开详情」和「拖动时间轴」，
+    // 导致年份跳到标记位置、视口被平移。
     const target = e.target as SVGElement
-    if (target.dataset?.role === 'event-marker') return
+    const role = target.dataset?.role
+    if (role === 'event-marker' || role === 'event-hit') return
+
+    // 仅响应主键（鼠标左键 / 触摸主指针），忽略右键与多指
+    if (e.pointerType === 'mouse' && e.button !== 0) return
 
     setIsDragging(true)
     const year = clientXToYear(e.clientX)
     dragStartRef.current = { x: e.clientX, year, centerYear: timelineCenterYear }
     // 立即把当前年份设置到点击位置
     setYear(Math.round(year))
+
+    // 捕获指针：手指滑出 SVG 范围仍能继续拖拽
+    try {
+      ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
+    } catch {
+      /* 某些 WebView 不支持 pointer capture，忽略即可 */
+    }
   }
 
-  // 全局 mousemove / mouseup（拖拽期间）
+  // 全局 pointermove / pointerup（拖拽期间）
   useEffect(() => {
     if (!isDragging || !dragStartRef.current) return
-    const handleMove = (e: MouseEvent) => {
+    const handleMove = (e: PointerEvent) => {
       if (!dragStartRef.current) return
       const dx = e.clientX - dragStartRef.current.x
       // 计算年份偏移
@@ -326,11 +341,13 @@ export default function Timeline() {
       setIsDragging(false)
       dragStartRef.current = null
     }
-    window.addEventListener('mousemove', handleMove)
-    window.addEventListener('mouseup', handleUp)
+    window.addEventListener('pointermove', handleMove)
+    window.addEventListener('pointerup', handleUp)
+    window.addEventListener('pointercancel', handleUp)
     return () => {
-      window.removeEventListener('mousemove', handleMove)
-      window.removeEventListener('mouseup', handleUp)
+      window.removeEventListener('pointermove', handleMove)
+      window.removeEventListener('pointerup', handleUp)
+      window.removeEventListener('pointercancel', handleUp)
     }
   }, [isDragging, yearSpan, width, setYear, setTimelineView, timelineZoom])
 
@@ -449,8 +466,10 @@ export default function Timeline() {
         ref={svgRef}
         width={width}
         height={TIMELINE_HEIGHT}
-        onMouseDown={handleMouseDown}
+        onPointerDown={handlePointerDown}
         className={isDragging ? 'cursor-grabbing' : 'cursor-grab'}
+        // 触屏：禁止浏览器接管手势，否则横向拖动会被判为页面滚动
+        style={{ touchAction: 'none' }}
       >
         {/* 当前年份大字号标注（朱砂）*/}
         <text
@@ -651,11 +670,11 @@ export default function Timeline() {
                 data-role="event-hit"
                 cx={ex}
                 cy={cy}
-                r={Math.max(8, r + 4)}
+                r={Math.max(10, r + 6)}
                 fill="transparent"
                 style={{ cursor: 'pointer' }}
-                onMouseEnter={() => setHoveredEventId(event.id)}
-                onMouseLeave={() => setHoveredEventId(prev => prev === event.id ? null : prev)}
+                onPointerEnter={() => setHoveredEventId(event.id)}
+                onPointerLeave={() => setHoveredEventId(prev => prev === event.id ? null : prev)}
                 onClick={(e) => {
                   e.stopPropagation()
                   selectEvent(event.id)
@@ -896,10 +915,10 @@ export default function Timeline() {
         </div>
       )}
 
-      {/* 缩放控制按钮（右上角）*/}
-      <div className="absolute right-2 top-2 flex items-center gap-1 z-10">
+      {/* 缩放控制按钮（右上角）—— 触摸目标 44px，符合移动端可点性下限 */}
+      <div className="absolute right-1 top-1 sm:right-2 sm:top-2 flex items-center gap-1 z-10">
         <button
-          className="w-6 h-6 rounded-md bg-ink-700/90 hover:bg-vermilion-500/30 border border-ink-600 text-vermilion-300 text-sm font-bold leading-none transition-colors"
+          className="w-9 h-9 sm:w-6 sm:h-6 rounded-md bg-ink-700/90 hover:bg-vermilion-500/30 border border-ink-600 text-vermilion-300 text-sm font-bold leading-none transition-colors"
           onClick={zoomOut}
           title="缩小时间轴"
           aria-label="缩小时间轴"
@@ -907,7 +926,7 @@ export default function Timeline() {
           −
         </button>
         <button
-          className="w-6 h-6 rounded-md bg-ink-700/90 hover:bg-vermilion-500/30 border border-ink-600 text-vermilion-300 text-[9px] font-bold leading-none transition-colors"
+          className="w-9 h-9 sm:w-6 sm:h-6 rounded-md bg-ink-700/90 hover:bg-vermilion-500/30 border border-ink-600 text-vermilion-300 text-[9px] font-bold leading-none transition-colors"
           onClick={resetZoom}
           title="重置缩放"
           aria-label="重置时间轴缩放"
@@ -915,7 +934,7 @@ export default function Timeline() {
           ⟲
         </button>
         <button
-          className="w-6 h-6 rounded-md bg-ink-700/90 hover:bg-vermilion-500/30 border border-ink-600 text-vermilion-300 text-sm font-bold leading-none transition-colors"
+          className="w-9 h-9 sm:w-6 sm:h-6 rounded-md bg-ink-700/90 hover:bg-vermilion-500/30 border border-ink-600 text-vermilion-300 text-sm font-bold leading-none transition-colors"
           onClick={zoomIn}
           title="放大时间轴"
           aria-label="放大时间轴"
@@ -924,8 +943,8 @@ export default function Timeline() {
         </button>
       </div>
 
-      {/* 操作提示 */}
-      <div className="absolute right-16 top-2.5 text-[9px] text-faint z-10 pointer-events-none">
+      {/* 操作提示 —— 桌面提滚轮，触摸端不提（触屏没有滚轮） */}
+      <div className="absolute right-14 sm:right-16 top-3.5 sm:top-2.5 text-[9px] text-faint z-10 pointer-events-none hidden sm:block">
         滚轮缩放 · 拖拽平移
       </div>
       </div>

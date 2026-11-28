@@ -125,6 +125,19 @@ export interface QuickEvent {
   category?: string
   /** 事件所属文明（区域） */
   region?: EraRegion
+  // ====== 学习价值扩展字段（均可选，缺字段时优雅降级） ======
+  /** 一句话洞见（≤40 字）—— 让用户在 5 秒内抓住"为什么这件事改变了历史走向" */
+  coreInsight?: string
+  /** 历史意义/对后世影响（1-2 句 30-80 字） */
+  significance?: string
+  /** 开放性思考问题（3-5 条）—— 引导深度学习 */
+  questions?: string[]
+  /** 今日视角下的关联性（金融/政治/文化类比，≤60 字） */
+  modernRelevance?: string
+  /** 关键人物（1-3 个），仅当数据中能确认时填写 */
+  figures?: Array<{ name: string; role: string }>
+  /** 重要程度 1-3（与 HistoricalEvent.importance 对齐），缺省视为 2 */
+  importance?: 1 | 2 | 3
 }
 
 // 朝代/文明区域

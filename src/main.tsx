@@ -10,6 +10,10 @@ import { CSSPlugin } from 'gsap/CSSPlugin'
 gsap.registerPlugin(CSSPlugin)
 // 🎨 主题：模块加载时立即初始化 <html data-theme>，避免 FOUC
 import './store/useThemeStore'
+// 📱 原生桥接：阻止 WebView 双击/双指缩放（会破坏时间轴拖拽）
+import { preventWebViewZoom } from '@/lib/native'
+
+preventWebViewZoom()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

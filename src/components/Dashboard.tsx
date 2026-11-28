@@ -248,17 +248,27 @@ export default function Dashboard({ isActive, onEnterMap, onEnterPath, onEnterLa
   //  打开对应 modal 并尝试选中 item
   useEffect(() => {
     const handler = (e: Event) => {
-      const ce = e as CustomEvent<{ sector: string; itemId: string }>
-      const { sector, itemId } = ce.detail ?? { sector: '', itemId: '' }
+      const ce = e as CustomEvent<{ sector: string; itemId: string; fromLearningCenter?: boolean }>
+      const { sector, itemId, fromLearningCenter } = ce.detail ?? { sector: '', itemId: '' }
       if (!sector) return
       audioEngine.playModalOpen()
+      // 如果从学习中心跳转过来，先关闭学习中心（避免关闭子 modal 后又回到学习中心）
+      // LearningCenterOverview 自己会通过 sessionStorage 保存当前 tab，
+      // 下次进入时自动恢复。
+      if (fromLearningCenter && sector !== 'learningCenter') {
+        setShowLearningCenter(false)
+        // 从学习中心发起的"探索"性跳转不应污染 lastOpenedSector，
+        // 否则用户关闭子 modal 刷新页面后会再次被自动打开（很烦人）。
+        // 真正的"打开"由用户在 Filmstrip/搜索栏点击产生，那种情况不传 fromLearningCenter。
+      } else {
+        // C3: 持久化最近打开的板块（用于刷新后自动恢复）
+        useLearningActivityStore.getState().setLastOpenedSector(sector as PathId)
+      }
       if (sector === 'allThoughts') setShowThoughts(true)
       else if (sector === 'allReligion') setShowReligion(true)
       else if (sector === 'allTechnology') setShowTechnology(true)
       else if (sector === 'allMusic') setShowMusic(true)
       else if (sector === 'learningCenter') setShowLearningCenter(true)
-      // C3: 持久化最近打开的板块（用于刷新后自动恢复）
-      useLearningActivityStore.getState().setLastOpenedSector(sector as PathId)
       // 暂存待选中 itemId，由各 Overview 在挂载时消费
       sessionStorage.setItem('pendingSelectItemId', itemId)
     }
@@ -268,6 +278,7 @@ export default function Dashboard({ isActive, onEnterMap, onEnterPath, onEnterLa
 
   // C3: 启动时恢复 lastOpenedSector（持久化在 localStorage）
   // 仅恢复 5 个 modal 板块；timeline 路径不参与持久化（由 main.mode 决定）
+  // ⚠️ 用完即清空：避免下次刷新时同一个 modal 又自动弹出（用户已关闭 = 不应该再自动恢复）
   useEffect(() => {
     const last = useLearningActivityStore.getState().lastOpenedSector
     if (!last) return
@@ -276,6 +287,9 @@ export default function Dashboard({ isActive, onEnterMap, onEnterPath, onEnterLa
     else if (last === 'allTechnology') setShowTechnology(true)
     else if (last === 'allMusic') setShowMusic(true)
     else if (last === 'learningCenter') setShowLearningCenter(true)
+    // 立即清空（一次性消费）：用户主动关闭 modal 时也会清空，
+    // 这里再清一次是为了处理"上次会话残留数据"的情况
+    useLearningActivityStore.getState().setLastOpenedSector(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -679,11 +693,31 @@ export default function Dashboard({ isActive, onEnterMap, onEnterPath, onEnterLa
         nextEra={nextLearnEra}
       />
 
+      {/* 🎓 学习中心 Modal — 必须先渲染（作为栈底），
+          这样子 modal（思想/宗教/科技/音乐）在 JSX 后渲染时会覆盖它。
+          但是！学习中心内的"推荐跳转"会先关闭学习中心（再开子 modal），
+          所以用户从子 modal 关闭后会回到 Dashboard，而不是回到学习中心。
+          当前 tab 通过 sessionStorage 保存以便下次进入时恢复。 */}
+      {showLearningCenter && (
+        <LearningCenterOverview
+          isActive={showLearningCenter}
+          onClose={() => {
+            audioEngine.playModalClose()
+            setShowLearningCenter(false)
+            useLearningActivityStore.getState().setLastOpenedSector(null)
+          }}
+        />
+      )}
+
       {/* 💡 全思想 Modal */}
       {showThoughts && (
         <ThoughtsOverview
           isActive={showThoughts}
-          onClose={() => { audioEngine.playModalClose(); setShowThoughts(false) }}
+          onClose={() => {
+            audioEngine.playModalClose()
+            setShowThoughts(false)
+            useLearningActivityStore.getState().setLastOpenedSector(null)
+          }}
         />
       )}
 
@@ -691,7 +725,11 @@ export default function Dashboard({ isActive, onEnterMap, onEnterPath, onEnterLa
       {showTechnology && (
         <TechnologyOverview
           isActive={showTechnology}
-          onClose={() => { audioEngine.playModalClose(); setShowTechnology(false) }}
+          onClose={() => {
+            audioEngine.playModalClose()
+            setShowTechnology(false)
+            useLearningActivityStore.getState().setLastOpenedSector(null)
+          }}
         />
       )}
 
@@ -699,7 +737,11 @@ export default function Dashboard({ isActive, onEnterMap, onEnterPath, onEnterLa
       {showReligion && (
         <ReligionOverview
           isActive={showReligion}
-          onClose={() => { audioEngine.playModalClose(); setShowReligion(false) }}
+          onClose={() => {
+            audioEngine.playModalClose()
+            setShowReligion(false)
+            useLearningActivityStore.getState().setLastOpenedSector(null)
+          }}
         />
       )}
 
@@ -707,15 +749,11 @@ export default function Dashboard({ isActive, onEnterMap, onEnterPath, onEnterLa
       {showMusic && (
         <MusicOverview
           isActive={showMusic}
-          onClose={() => { audioEngine.playModalClose(); setShowMusic(false) }}
-        />
-      )}
-
-      {/* 🎓 学习中心 Modal */}
-      {showLearningCenter && (
-        <LearningCenterOverview
-          isActive={showLearningCenter}
-          onClose={() => { audioEngine.playModalClose(); setShowLearningCenter(false) }}
+          onClose={() => {
+            audioEngine.playModalClose()
+            setShowMusic(false)
+            useLearningActivityStore.getState().setLastOpenedSector(null)
+          }}
         />
       )}
     </div>
@@ -908,13 +946,13 @@ function FilmstripGallery({
 
   return (
     <div className="relative mb-6 w-full">
-      {/* 左右淡出蒙版 — 仅在溢出时显示（hover 时通过 :hover 显示提示箭头） */}
+      {/* 左右淡出蒙版 — 右侧 mask 始终可见，提示有更多内容可滚动 */}
       <div className="absolute left-0 top-0 bottom-0 w-16 z-10 pointer-events-none bg-gradient-to-r from-ink-900 to-transparent opacity-0 group-hover/strip:opacity-100 transition-opacity" />
-      <div className="absolute right-0 top-0 bottom-0 w-16 z-10 pointer-events-none bg-gradient-to-l from-ink-900 to-transparent opacity-0 group-hover/strip:opacity-100 transition-opacity" />
+      <div className="absolute right-0 top-0 bottom-0 w-16 z-10 pointer-events-none bg-gradient-to-l from-ink-900 to-transparent opacity-90" />
 
       <div
         ref={containerRef}
-        className="group/strip flex items-stretch gap-1.5 h-[400px] w-full"
+        className="group/strip flex items-stretch gap-1.5 h-[400px] w-full overflow-x-auto overflow-y-hidden scrollbar-thin pb-1 snap-x snap-mandatory"
         onMouseLeave={() => setActiveId(paths[0]?.id ?? null)}
       >
         {paths.map((p) => {
@@ -934,7 +972,7 @@ function FilmstripGallery({
                 // 激活态：固定 ~38vw 让位，活动卡大、其余小
                 flex: isActive ? '0 0 auto' : '1 1 0',
                 width: isActive ? 'min(420px, 38vw)' : undefined,
-                minWidth: isActive ? 'min(420px, 38vw)' : '56px',
+                minWidth: isActive ? 'min(420px, 38vw)' : '48px',
                 transition:
                   'flex 0.65s cubic-bezier(0.2, 0.8, 0.3, 1), width 0.65s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.5s ease, min-width 0.65s ease',
                 background: 'rgb(var(--bg-card-rgb) / 0.85)',

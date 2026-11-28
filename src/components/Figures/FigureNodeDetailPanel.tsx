@@ -36,6 +36,7 @@ const TYPE_META: Record<RelationType, { label: string; color: string; icon: stri
   successor:   { label: '传承',     color: '#5bc89a', icon: '👑' },
   contemporary:{ label: '同代',     color: '#8a8a8a', icon: '🤝' },
   family:      { label: '家族',     color: '#9b7eb6', icon: '👪' },
+  subject:     { label: '君臣',     color: '#c97b63', icon: '👑' },
 }
 
 export default function FigureNodeDetailPanel({ node, relations, onSelectNode, onClose }: Props) {

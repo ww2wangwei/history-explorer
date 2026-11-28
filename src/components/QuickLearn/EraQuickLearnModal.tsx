@@ -9,14 +9,13 @@
  * 这样 pendingReopen / 浮层 ← 按钮才能正确触发"打开快速学习 + 选中大事"。
  */
 import { useMemo, useState } from 'react'
-import { useAIStore } from '@/store/useAIStore'
 import { useNotesStore } from '@/store/useNotesStore'
 import { useCardsStore } from '@/store/useCardsStore'
+import { generateCards } from '@/utils/cardGenerator'
+import BulkGenerateButton from '@/components/Flashcards/BulkGenerateButton'
 import { getTargetTitle } from '@/utils/lookups'
-import { bingImage } from '@/utils/geoImage'
-import { useJumpToMap } from '@/hooks/useJumpToMap'
-import ModalShell from '@/components/ui/Modal'
-import type { Era, QuickEvent, KeyFact, RichSection, TimelineEvent, TraditionImage, RelatedItem } from '@/types'
+import QuickEventDetail from '@/components/ui/QuickEventDetail'
+import type { Era, QuickEvent } from '@/types'
 import erasData from '@/data/eras.json'
 import eventsData from '@/data/events.json'
 import type { HistoricalEvent } from '@/types'
@@ -24,21 +23,8 @@ import type { HistoricalEvent } from '@/types'
 const eras = erasData as Era[]
 const events = eventsData as HistoricalEvent[]
 
-export interface QuickEventState {
-  year: number
-  title: string
-  desc?: string
-  longDesc?: string
-  // === 富内容字段（从 QuickEvent 同步） ===
-  facts?: KeyFact[]
-  sections?: RichSection[]
-  timeline?: TimelineEvent[]
-  images?: TraditionImage[]
-  related?: RelatedItem[]
-  source?: string
-  category?: string
-  region?: Era['region']
-}
+/** @deprecated 用 QuickEvent 替代（保持向后兼容） */
+export type QuickEventState = QuickEvent
 
 interface Props {
   era: Era | null
@@ -205,6 +191,12 @@ export default function EraQuickLearnModal({
 
             <RelatedNotes eraId={era.id} />
             <RelatedCards eraId={era.id} />
+
+            {/* 🪄 间隔重复：为本朝代生成 Q→A 复习卡 */}
+            <div className="pt-3 border-t border-ink-700/60">
+              <div className="text-xs text-ink-300 uppercase tracking-wider mb-2">🪄 间隔重复复习</div>
+              <BulkGenerateButton source={{ kind: 'era', id: era.id }} variant="primary" />
+            </div>
           </div>
 
           {/* footer */}
@@ -237,295 +229,29 @@ export default function EraQuickLearnModal({
         </div>
       </div>
 
-      {/* 关键大事详情 Modal（叠在快速学习之上） */}
-      <QuickEventDetail
-        era={era}
-        event={quickEvent}
-        onClose={onCloseQuickEvent}
-        onJumpToEra={(id) => {
-          // 跳转到指定朝代的快速学习
-          const targetEra = (eras as Array<{ id: string }>).find(e => e.id === id)
-          if (targetEra) {
-            // 关闭当前 quickEvent
-            onCloseQuickEvent()
-            // 通过 custom event 通知父组件切换朝代
-            window.dispatchEvent(new CustomEvent('jump-to-era', { detail: { eraId: id } }))
-          }
-        }}
-      />
-    </>
-  )
-}
-
-// ===== 子组件：关键大事详情 =====
-
-interface QuickEventDetailProps {
-  era: Era
-  event: QuickEventState | null
-  onClose: () => void
-  onJumpToEra?: (eraId: string) => void
-}
-
-function QuickEventDetail({ era, event, onClose, onJumpToEra }: QuickEventDetailProps) {
-  const aiSetPersona = useAIStore(s => s.setPersonaPrompt)
-  const aiNewThread = useAIStore(s => s.newThread)
-  const aiOpenPanel = useAIStore(s => s.openPanel)
-  const jumpToMap = useJumpToMap()
-
-  if (!event) return null
-
-  const yearLabel = event.year < 0 ? `公元前 ${-event.year} 年` : `${event.year} 年`
-  const eventType = inferEventType(event.title)
-  const imgKw = `${event.title} ${era.name} historical`
-  const eventImg = bingImage(imgKw, 800, 450)
-
-  return (
-    <ModalShell
-      isOpen
-      onClose={onClose}
-      innerStyle={{ borderColor: era.color + '60' }}
-    >
-      {/* 顶部：16:9 图片头 */}
-      <div className="relative w-full bg-ink-900" style={{ aspectRatio: '16/9' }}>
-        <div
-          className="absolute inset-0 flex items-center justify-center select-none"
-          style={{ background: `linear-gradient(135deg, ${era.color}55 0%, ${era.color}22 100%)` }}
-        >
-          <div
-            className="w-20 h-20 rounded-full flex items-center justify-center text-3xl font-serif font-bold shadow-lg"
-            style={{
-              background: `linear-gradient(135deg, ${era.color} 0%, ${era.color}aa 100%)`,
-              color: '#fff',
-              textShadow: '0 1px 2px rgba(0,0,0,0.4)',
-              border: '2px solid rgba(255,255,255,0.3)',
-            }}
-          >
-            {event.title.charAt(0)}
-          </div>
-        </div>
-        <img
-          src={eventImg}
-          alt={event.title}
-          className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 z-10"
-          style={{ opacity: 0 }}
-          loading="eager"
-          onLoad={(e) => { (e.currentTarget as HTMLImageElement).style.opacity = '1' }}
-          onError={(e) => { (e.currentTarget as HTMLImageElement).style.opacity = '0' }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-900/95 via-ink-900/30 to-transparent pointer-events-none z-10" />
-        <div className="absolute bottom-0 left-0 right-0 px-6 pt-8 pb-4 z-20">
-          <div className="text-xs text-vermilion-300 mb-1 tracking-wider uppercase">
-            {era.name} · {eventType} · {yearLabel}
-          </div>
-          <h2 className="text-2xl font-serif leading-snug" style={{ color: era.color }}>
-            {event.title}
-          </h2>
-        </div>
-        <button
-          onClick={onClose}
-          className="absolute top-3 right-3 z-20 text-parchment-50/80 hover:text-parchment-50 text-xl leading-none w-8 h-8 flex items-center justify-center rounded-lg bg-ink-900/60 hover:bg-ink-900/80 backdrop-blur"
-          title="关闭 (ESC)"
-          aria-label="关闭"
-        >×</button>
-      </div>
-
-      <div className="p-6 space-y-4">
-        {event.longDesc ? (
-          <div>
-            <div className="text-xs text-ink-300 uppercase tracking-wider mb-2">📖 事件详情</div>
-            <div
-              className="text-sm text-parchment-50 leading-relaxed space-y-2"
-              dangerouslySetInnerHTML={{ __html: renderMarkdownBold(event.longDesc) }}
-            />
-          </div>
-        ) : event.desc ? (
-          <div>
-            <div className="text-xs text-ink-300 uppercase tracking-wider mb-2">📖 事件详情</div>
-            <div className="text-sm text-parchment-50 leading-relaxed">{event.desc}</div>
-          </div>
-        ) : null}
-
-        {event.longDesc && event.desc && (
-          <div className="p-3 rounded-lg bg-ink-700/30 border border-ink-600/40">
-            <div className="text-xs text-ink-300 uppercase tracking-wider mb-1">📋 一句话简介</div>
-            <div className="text-sm text-vermilion-300 font-serif italic">{event.desc}</div>
-          </div>
-        )}
-
-        {/* === 富内容：facts / sections / timeline / images / related / source === */}
-        {event.facts && event.facts.length > 0 && (
-          <div>
-            <div className="text-xs text-ink-300 uppercase tracking-wider mb-2">📊 关键事实</div>
-            <div className="grid grid-cols-2 gap-2">
-              {event.facts.map((f, i) => (
-                <div key={i} className="p-3 rounded-lg bg-ink-700/30 border border-ink-600/40">
-                  <div className="text-[10px] text-ink-300 uppercase tracking-wider mb-1">{f.label}</div>
-                  <div className="text-sm text-parchment-50" dangerouslySetInnerHTML={{ __html: renderMarkdownBold(f.value) }} />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {event.sections && event.sections.length > 0 && (
-          <div className="space-y-3">
-            {event.sections.map((s, i) => {
-              if (s.type === 'paragraph') {
-                return (
-                  <div key={i}>
-                    {s.heading && <div className="text-xs text-ink-300 uppercase tracking-wider mb-1" dangerouslySetInnerHTML={{ __html: renderMarkdownBold('📝 ' + s.heading) }} />}
-                    <div className="text-sm text-parchment-50 leading-relaxed" dangerouslySetInnerHTML={{ __html: renderMarkdownBold(s.body || '') }} />
-                  </div>
-                )
-              }
-              if (s.type === 'callout') {
-                return (
-                  <div key={i} className="p-3 rounded-lg bg-emerald-900/20 border border-emerald-700/40">
-                    {s.heading && <div className="text-xs text-emerald-300 uppercase tracking-wider mb-1" dangerouslySetInnerHTML={{ __html: renderMarkdownBold('💡 ' + s.heading) }} />}
-                    <div className="text-sm text-parchment-50 leading-relaxed" dangerouslySetInnerHTML={{ __html: renderMarkdownBold(s.body || '') }} />
-                  </div>
-                )
-              }
-              if (s.type === 'list') {
-                return (
-                  <div key={i}>
-                    {s.heading && <div className="text-xs text-ink-300 uppercase tracking-wider mb-1" dangerouslySetInnerHTML={{ __html: renderMarkdownBold('📋 ' + s.heading) }} />}
-                    <ul className="text-sm text-parchment-50 leading-relaxed space-y-1 list-disc list-inside">
-                      {s.items?.map((it, j) => (
-                        <li key={j} dangerouslySetInnerHTML={{ __html: renderMarkdownBold(it) }} />
-                      ))}
-                    </ul>
-                  </div>
-                )
-              }
-              if (s.type === 'quote') {
-                return (
-                  <div key={i} className="p-3 rounded-lg bg-ink-700/30 border-l-4 border-vermilion-500/60">
-                    <div className="text-sm text-parchment-50 italic" dangerouslySetInnerHTML={{ __html: renderMarkdownBold(s.text || '') }} />
-                    {s.cite && <div className="text-xs text-ink-300 mt-1" dangerouslySetInnerHTML={{ __html: renderMarkdownBold('— ' + s.cite) }} />}
-                  </div>
-                )
-              }
-              return null
-            })}
-          </div>
-        )}
-
-        {event.timeline && event.timeline.length > 0 && (
-          <div>
-            <div className="text-xs text-ink-300 uppercase tracking-wider mb-2">⏳ 时间线</div>
-            <div className="space-y-1.5">
-              {event.timeline.map((t, i) => (
-                <div key={i} className="flex gap-3 items-start text-sm">
-                  <div className="font-mono text-xs text-vermilion-300 min-w-[80px] shrink-0">{t.year}{t.era && <span className="text-ink-400"> · {t.era}</span>}</div>
-                  <div className="text-parchment-50" dangerouslySetInnerHTML={{ __html: renderMarkdownBold(t.event) }} />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {event.related && event.related.length > 0 && (
-          <div>
-            <div className="text-xs text-ink-300 uppercase tracking-wider mb-2">🔗 关联条目</div>
-            <div className="flex flex-wrap gap-2">
-              {event.related.map((r, i) => (
-                <button
-                  key={i}
-                  onClick={() => {
-                    if (r.id === era.id) return // 同一朝代不跳
-                    // 跳转逻辑：根据 r.id 跳转到对应朝代
-                    const targetEra = (eras as Array<{ id: string; name: string }>).find(e => e.id === r.id)
-                    if (targetEra) {
-                      onJumpToEra?.(r.id)
-                    }
-                  }}
-                  className="px-3 py-1.5 rounded-lg bg-ink-700/40 hover:bg-ink-600/60 border border-ink-600/40 text-xs text-parchment-50 hover:text-vermilion-300 transition-colors"
-                  title={r.reason}
-                >
-                  → {r.title}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {event.source && (
-          <div className="text-xs text-ink-300 leading-relaxed border-t border-ink-700/40 pt-2">
-            📚 <span dangerouslySetInnerHTML={{ __html: renderMarkdownBold(event.source) }} />
-          </div>
-        )}
-
-        <div className="grid grid-cols-2 gap-3">
-          <div className="p-3 rounded-lg bg-ink-700/30 border border-ink-600/40">
-            <div className="text-xs text-ink-300 uppercase tracking-wider mb-1">🏛️ 所属文明</div>
-            <div className="text-sm font-serif" style={{ color: era.color }}>{era.name}</div>
-          </div>
-          <div className="p-3 rounded-lg bg-ink-700/30 border border-ink-600/40">
-            <div className="text-xs text-ink-300 uppercase tracking-wider mb-1">📅 时间</div>
-            <div className="text-sm text-vermilion-300 font-serif">{yearLabel}</div>
-          </div>
-          <div className="p-3 rounded-lg bg-ink-700/30 border border-ink-600/40">
-            <div className="text-xs text-ink-300 uppercase tracking-wider mb-1">📂 分类</div>
-            <div className="text-sm text-parchment-50">{eventType}</div>
-          </div>
-          <div className="p-3 rounded-lg bg-ink-700/30 border border-ink-600/40">
-            <div className="text-xs text-ink-300 uppercase tracking-wider mb-1">⭐ 重要程度</div>
-            <div className="text-sm text-parchment-50">⭐⭐⭐ 关键</div>
-          </div>
-        </div>
-      </div>
-
-      {era.capital && (
-        <div className="px-6 pb-3">
-          <button
-            onClick={() => {
-              const eventSnipped = event.desc ?? event.longDesc?.slice(0, 120) ?? ''
-              jumpToMap(
-                era.capital!,
-                `${event.title} · ${era.name}`,
-                4,
-                {
-                  coverImageUrl: eventImg,
-                  snippet: eventSnipped,
-                  reopenLabel: 'BACK',
-                  eraId: era.id,
-                  eventYear: event.year,
-                }
-              )
-              onClose()
-            }}
-            className="w-full px-4 py-2.5 rounded-lg bg-emerald-700/40 hover:bg-emerald-600/60 border border-emerald-500/50 text-emerald-200 text-sm font-serif transition-colors flex items-center justify-center gap-2"
-          >
-            <span className="text-base">📍</span>
-            <span>在地图上定位（{era.name} 都城）</span>
-          </button>
-          <div className="text-[10px] text-ink-300 text-center mt-1.5">
-            跳转至 {era.capital[0].toFixed(2)}°, {era.capital[1].toFixed(2)}° 查看坐标
-          </div>
-        </div>
-      )}
-
-      <div className="px-6 pb-6">
-        <button
-          onClick={() => {
-            const longDescText = event.longDesc ?? event.desc ?? ''
-            const persona = `你是历史学家，专精 ${era.name} 时期的历史。用户询问关键事件「${event.title}」(${yearLabel})：${longDescText}。请详细解释：1.背景 2.经过 3.影响 4.关键人物 5.历史评价。2-4 段话。`
-            aiSetPersona(persona)
-            aiNewThread(`关于 ${event.title}`)
-            aiOpenPanel()
-            onClose()
+      {/* 关键大事详情 Modal（叠在快速学习之上）—— 共用组件 */}
+      {quickEvent && (
+        <QuickEventDetail
+          event={quickEvent}
+          eraId={era.id}
+          eraName={era.name}
+          eraColor={era.color}
+          eraRegion={era.region}
+          eraCapital={era.capital}
+          onClose={onCloseQuickEvent}
+          onJumpToRelatedEra={(id) => {
+            // 跳转到指定朝代的快速学习
+            const targetEra = (eras as Array<{ id: string }>).find(e => e.id === id)
+            if (targetEra) {
+              // 关闭当前 quickEvent
+              onCloseQuickEvent()
+              // 通过 custom event 通知父组件切换朝代
+              window.dispatchEvent(new CustomEvent('jump-to-era', { detail: { eraId: id } }))
+            }
           }}
-          className="w-full px-4 py-3 rounded-lg bg-purple-700/40 hover:bg-purple-600/60 border border-purple-500/50 text-purple-200 text-sm font-serif transition-colors flex items-center justify-center gap-2"
-        >
-          <span className="text-base">🤖</span>
-          <span>让 AI 详细讲解这个事件</span>
-        </button>
-        <div className="text-xs text-ink-300 text-center mt-2">
-          AI 将解释：背景 / 经过 / 影响 / 关键人物 / 历史评价
-        </div>
-      </div>
-    </ModalShell>
+        />
+      )}
+    </>
   )
 }
 
@@ -542,18 +268,6 @@ function renderMarkdownBold(text: string): string {
     .filter(p => p.trim())
     .map(p => `<p class="leading-relaxed">${p.trim()}</p>`)
     .join('')
-}
-
-function inferEventType(title: string): string {
-  if (/(建立|建国|创建|立国|开国)/.test(title)) return '建国'
-  if (/(战争|战役|征服|入侵|起义|兵变|平定|伐|攻陷|击败|大捷)/.test(title)) return '战争'
-  if (/(即位|继位|登基|加冕|称帝|称王)/.test(title)) return '即位'
-  if (/(改革|变法|维新|改制)/.test(title)) return '改革'
-  if (/(鼎盛|繁荣|黄金时代|盛世|崛起)/.test(title)) return '鼎盛'
-  if (/(衰|亡|灭|覆灭|终结|陷落|灭亡)/.test(title)) return '衰亡'
-  if (/(迁|迁都|移民)/.test(title)) return '迁都'
-  if (/(建|修|筑|造|成)/.test(title)) return '建设'
-  return '关键事件'
 }
 
 function RelatedNotes({ eraId }: { eraId: string }) {
@@ -587,7 +301,7 @@ function RelatedCards({ eraId }: { eraId: string }) {
   const cardsMap = useCardsStore(s => s.cards)
   const cards = useMemo(
     () => Object.values(cardsMap)
-      .filter(c => c.target.kind === 'era' && c.target.id === eraId)
+      .filter(c => c.source.kind === 'era' && c.source.id === eraId)
       .slice(0, 5),
     [cardsMap, eraId]
   )
@@ -599,7 +313,7 @@ function RelatedCards({ eraId }: { eraId: string }) {
         {cards.map(c => (
           <div key={c.id} className="p-2 rounded-lg bg-ink-700/30 border border-ink-600/40 text-xs">
             <div className="text-ink-400 text-xs">到期：{new Date(c.nextReviewAt).toLocaleDateString()}</div>
-            <div className="text-parchment-50 truncate mt-0.5">{getTargetTitle(c.target.kind, c.target.id) || '(空)'}</div>
+            <div className="text-parchment-50 truncate mt-0.5">{c.front}</div>
           </div>
         ))}
       </div>

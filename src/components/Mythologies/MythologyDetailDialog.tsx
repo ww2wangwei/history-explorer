@@ -14,6 +14,7 @@
  */
 import ModalShell from '@/components/ui/Modal'
 import { OverviewRichContent } from '@/components/ui/OverviewRichContent'
+import BulkGenerateButton from '@/components/Flashcards/BulkGenerateButton'
 import { bingImage } from '@/utils/geoImage'
 import {
   MYTHOLOGIES,
@@ -138,6 +139,7 @@ export default function MythologyDetailDialog({ myth, onClose, onJumpToGraph }: 
               ID: <code className="text-ink-300 bg-ink-700/40 px-1.5 py-0.5 rounded">{myth.id}</code>
             </div>
             <div className="flex items-center gap-2">
+              <BulkGenerateButton source={{ kind: 'myth', id: myth.id }} variant="compact" />
               {onJumpToGraph && (
                 <button
                   onClick={() => onJumpToGraph()}

@@ -106,11 +106,11 @@ export function useLearningContext(eraIds: string[], focusFigureId?: string): Le
     // 3. 这些朝代上的复习卡（按 SM-2 状态统计）
     const now = Date.now()
     const relatedCards = Object.values(cards).filter(
-      c => c.target.kind === 'era' && eraIds.includes(c.target.id),
+      c => c.source.kind === 'era' && eraIds.includes(c.source.id),
     )
     // 掌握判定：interval >= 21 天（粗略阈值）
     const masteredEras = new Set(
-      relatedCards.filter(c => c.interval >= 21).map(c => c.target.id),
+      relatedCards.filter(c => c.interval >= 21).map(c => c.source.id),
     )
     const dueCards = relatedCards.filter(c => isDue(c, now)).length
 
@@ -359,9 +359,9 @@ export function useAllLearningContexts(): Record<string, LearningContext> {
         .slice(0, 3)
       const now = Date.now()
       const relatedCards = Object.values(cards).filter(
-        c => c.target.kind === 'era' && eraIds.includes(c.target.id),
+        c => c.source.kind === 'era' && eraIds.includes(c.source.id),
       )
-      const masteredEras = new Set(relatedCards.filter(c => c.interval >= 21).map(c => c.target.id))
+      const masteredEras = new Set(relatedCards.filter(c => c.interval >= 21).map(c => c.source.id))
       const dueCards = relatedCards.filter(c => isDue(c, now)).length
       const relatedFiguresKnown = people.filter(p =>
         p.id !== person.id &&

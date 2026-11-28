@@ -5,6 +5,8 @@ import { useState } from 'react'
 import erasData from '@/data/eras.json'
 import { useCardsStore } from '@/store/useCardsStore'
 import { useAIStore } from '@/store/useAIStore'
+import { useShallow } from 'zustand/react/shallow'
+import { generateCards } from '@/utils/cardGenerator'
 import { generateSuggestedQuestions } from '@/utils/useLearningContext'
 import { enhancePersonaPrompt } from '@/utils/useLearningContext'
 import { useAllLearningContexts } from '@/utils/useLearningContext'
@@ -34,10 +36,17 @@ export default function PersonDetailDialog({ person, onClose, onChat }: Props) {
   const [showGraph, setShowGraph] = useState(false)
   const [graphFocusId, setGraphFocusId] = useState<string>(person.id)
   // 闪卡：订阅该人物的卡片状态（addCard 后 store 变化触发重渲染）
-  const existingCard = useCardsStore(s =>
-    Object.values(s.cards).find(c => c.target.kind === 'figure' && c.target.id === person.id)
+  // 只订阅 id 列表（useShallow 浅比较），避免每次返回新数组触发无限渲染
+  const existingCardIds = useCardsStore(
+    useShallow(s => Object.keys(s.cards).filter(id => {
+      const c = s.cards[id]
+      return c.source.kind === 'figure' && c.source.id === person.id
+    })),
   )
+  const existingCard = useCardsStore(s => existingCardIds.length > 0 ? s.cards[existingCardIds[0]] : null)
+  const existingCardCount = existingCardIds.length
   const addCard = useCardsStore(s => s.addCard)
+  const addCards = useCardsStore(s => s.addCards)
   const removeCard = useCardsStore(s => s.removeCard)
 
   const hasRelations = (person.relatedFigureIds?.length ?? 0) > 0
@@ -82,7 +91,12 @@ export default function PersonDetailDialog({ person, onClose, onChat }: Props) {
   }
 
   const handleAddCard = () => {
-    addCard({ kind: 'figure', id: person.id })
+    const generated = generateCards({ kind: 'figure', id: person.id })
+    if (generated.length === 0) {
+      addCard({ source: { kind: 'figure', id: person.id }, front: person.name, back: person.description || '' })
+    } else {
+      addCards(generated)
+    }
   }
   const handleRemoveCard = () => {
     if (existingCard) removeCard(existingCard.id)
@@ -317,11 +331,11 @@ export default function PersonDetailDialog({ person, onClose, onChat }: Props) {
 
           {/* 闪卡操作 — 第二行 */}
           <div className="flex gap-2">
-            {existingCard ? (
+            {existingCardCount > 0 && existingCard ? (
               <>
                 <div className="flex-1 px-3 py-2 rounded-lg bg-emerald-900/30 border border-emerald-700/50 text-emerald-300 text-xs flex items-center gap-2">
                   <span>📇</span>
-                  <span>已加入闪卡</span>
+                  <span>已生成 {existingCardCount} 张复习卡</span>
                   {existingCard.interval > 0 && (
                     <span className="text-ink-400 ml-auto">
                       {existingCard.interval === 1 ? '明天复习' : `${existingCard.interval} 天后复习`}
@@ -331,6 +345,13 @@ export default function PersonDetailDialog({ person, onClose, onChat }: Props) {
                     <span className="text-amber-400 ml-auto">新卡</span>
                   )}
                 </div>
+                <button
+                  onClick={handleAddCard}
+                  className="px-3 py-2 rounded-lg bg-violet-700/40 hover:bg-violet-700/60 border border-violet-600/50 text-violet-100 text-xs transition-colors"
+                  title="再追加更多 Q→A 卡片"
+                >
+                  🪄 +++
+                </button>
                 <button
                   onClick={handleRemoveCard}
                   className="px-3 py-2 rounded-lg bg-ink-700/60 hover:bg-red-900/40 border border-ink-600 hover:border-red-700/60 text-ink-400 hover:text-red-300 text-xs transition-colors"
@@ -342,9 +363,10 @@ export default function PersonDetailDialog({ person, onClose, onChat }: Props) {
             ) : (
               <button
                 onClick={handleAddCard}
-                className="flex-1 px-3 py-2 rounded-lg bg-emerald-900/40 hover:bg-emerald-800/60 border border-emerald-600/50 text-emerald-200 text-xs transition-colors"
+                className="flex-1 px-3 py-2 rounded-lg bg-violet-700/40 hover:bg-violet-700/60 border border-violet-600/60 text-violet-100 text-sm transition-colors"
+                title="自动生成多张 Q→A 复习卡"
               >
-                📇 加入闪卡（自动 SM-2 复习）
+                🪄 一键生成复习卡
               </button>
             )}
             <button

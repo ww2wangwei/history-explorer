@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useRef, Profiler, type ProfilerOnRenderCa
 import { useHistoryStore } from '@/store/useHistoryStore'
 import { useShallow } from 'zustand/react/shallow'
 import { useCardsStore } from '@/store/useCardsStore'
+import { generateCards } from '@/utils/cardGenerator'
 import { useAIStore } from '@/store/useAIStore'
 import { useLearningPathStore } from '@/store/useLearningPathStore'
 import { useJumpToMap } from '@/hooks/useJumpToMap'
@@ -9,13 +10,15 @@ import { formatYear, durationYears } from '@/utils/time'
 import { bingImage, fallbackKeyword } from '@/utils/geoImage'
 import { summarizeEra } from '@/utils/summarize'
 import { audioEngine } from '@/utils/audioEngine'
-import { type Era, type HistoricalEvent, type HistoricalFigure } from '@/types'
+import { renderInline } from '@/lib/inlineMd'
+import { type Era, type HistoricalEvent, type HistoricalFigure, type QuickEvent } from '@/types'
 import erasData from '@/data/eras.json'
 import eventsData from '@/data/events.json'
 import peopleData from '@/data/people.json'
 import ModalShell from '@/components/ui/Modal'
 import FallbackImage from './FallbackImage'
 import BrushReveal from './BrushReveal'
+import QuickEventDetail from '@/components/ui/QuickEventDetail'
 import { useReveal } from '@/hooks/useReveal'
 
 const eras = erasData as Era[]
@@ -128,6 +131,12 @@ function EraDetailInner({ eraId }: Props) {
   const undoEraSelect = useHistoryStore(s => s.undoEraSelect)
   const eraSelectionHistory = useHistoryStore(useShallow(s => s.eraSelectionHistory))
   const addCard = useCardsStore(s => s.addCard)
+  const addCards = useCardsStore(s => s.addCards)
+  const removeCardsBySource = useCardsStore(s => s.removeCardsBySource)
+  const existingCardCount = useCardsStore(s => {
+    if (!era) return 0
+    return Object.values(s.cards).filter(c => c.source.kind === 'era' && c.source.id === era.id).length
+  })
   const aiSetContext = useAIStore(s => s.setContext)
   const aiSetPersona = useAIStore(s => s.setPersonaPrompt)
   const aiNewThread = useAIStore(s => s.newThread)
@@ -135,17 +144,8 @@ function EraDetailInner({ eraId }: Props) {
   const jumpToMap = useJumpToMap()
   const era = eras.find(e => e.id === eraId)
   // 关键大事详情弹窗
-  const [selectedQuickEvent, setSelectedQuickEvent] = useState<{ year: number; title: string; desc?: string; longDesc?: string; facts?: any[]; sections?: any[]; timeline?: any[]; images?: any[]; related?: any[]; source?: string; category?: string; importance?: number } | null>(null)
+  const [selectedQuickEvent, setSelectedQuickEvent] = useState<QuickEvent | null>(null)
   // 关键大事时间线容器 —— 不使用 GSAP stagger（详情页立即显示）
-
-  const existingCardId = useCardsStore(s => {
-    if (!era) return null
-    for (const id in s.cards) {
-      const c = s.cards[id]
-      if (c.target.kind === 'era' && c.target.id === era.id) return id
-    }
-    return null
-  })
 
   // 进入朝代 = 算"对照过"，同步学习路径进度
   useEffect(() => {
@@ -274,7 +274,7 @@ function EraDetailInner({ eraId }: Props) {
               <div className="text-xs text-ink-300 uppercase tracking-wider mb-1.5">📚 5 个核心要点</div>
               <ol className="text-xs text-bone space-y-1 list-decimal pl-4 marker:text-ink-300">
                 {era.keyPoints.map((pt, i) => (
-                  <li key={i} dangerouslySetInnerHTML={{ __html: renderMarkdownBold(pt) }} />
+                  <li key={i}>{renderInline(pt)}</li>
                 ))}
               </ol>
             </div>
@@ -372,21 +372,53 @@ function EraDetailInner({ eraId }: Props) {
             </button>
           )
         })()}
-        {existingCardId ? (
-          <button
-            className="flex-1 px-3 py-2 rounded-lg bg-emerald-900/30 border border-emerald-700/50 text-emerald-400 text-sm cursor-not-allowed"
-            disabled
-            title="已在复习列表中（点击 Header 复习按钮开始）"
-          >
-            ✓ 已加入复习
-          </button>
+        {existingCardCount > 0 ? (
+          <div className="flex-1 flex gap-1.5">
+            <button
+              className="flex-1 px-3 py-2 rounded-lg bg-emerald-900/30 border border-emerald-700/50 text-emerald-300 text-xs"
+              title={`已为 ${era.name} 生成 ${existingCardCount} 张卡片 · 可去学习中心复习或点 + 追加更多`}
+            >
+              ✓ {existingCardCount} 张复习卡
+            </button>
+            <button
+              className="px-2.5 py-2 rounded-lg bg-violet-700/40 hover:bg-violet-700/60 border border-violet-600/60 text-violet-100 text-xs transition-colors"
+              onClick={() => {
+                const generated = generateCards({ kind: 'era', id: era.id })
+                if (generated.length > 0) {
+                  addCards(generated)
+                  alert(`追加 ${generated.length} 张卡片`)
+                }
+              }}
+              title="追加更多 Q→A 卡片（不清空已有的）"
+            >
+              🪄 +++
+            </button>
+            <button
+              className="px-2 py-2 rounded-lg bg-ink-700/60 hover:bg-red-900/40 border border-ink-500/50 hover:border-red-700/60 text-ink-300 hover:text-red-300 text-xs transition-colors"
+              onClick={() => {
+                if (confirm(`确定删除 ${era.name} 已生成的 ${existingCardCount} 张卡片？`)) {
+                  removeCardsBySource('era', era.id)
+                }
+              }}
+              title="清空该朝代所有复习卡"
+            >
+              🗑
+            </button>
+          </div>
         ) : (
           <button
-            className="flex-1 px-3 py-2 rounded-lg bg-ink-700/60 hover:bg-ink-600 border border-ink-400 text-vermilion-300 text-sm transition-colors"
-            onClick={() => addCard({ kind: 'era', id: era.id })}
-            title="加入间隔重复复习"
+            className="flex-1 px-3 py-2 rounded-lg bg-violet-700/40 hover:bg-violet-700/60 border border-violet-600/60 text-violet-100 text-sm transition-colors"
+            onClick={() => {
+              const generated = generateCards({ kind: 'era', id: era.id })
+              if (generated.length === 0) {
+                addCard({ source: { kind: 'era', id: era.id }, front: era.name, back: era.shortDesc || era.description || '' })
+              } else {
+                addCards(generated)
+              }
+            }}
+            title="自动生成多张 Q→A 复习卡"
           >
-            🎴 加入复习
+            🪄 一键生成复习卡
           </button>
         )}
       </div>
@@ -558,20 +590,7 @@ function EraDetailInner({ eraId }: Props) {
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation()
-                  setSelectedQuickEvent({
-                    year: ev.year,
-                    title: ev.title,
-                    desc: ev.desc,
-                    longDesc: ev.longDesc,
-                    facts: ev.facts,
-                    sections: ev.sections,
-                    timeline: ev.timeline,
-                    images: ev.images,
-                    related: ev.related,
-                    source: ev.source,
-                    category: undefined,
-                    importance: undefined,
-                  })
+                  setSelectedQuickEvent(ev)
                 }}
                 className="w-full text-left relative pb-3 mb-1 last:pb-0 cursor-pointer rounded-lg border border-transparent hover:border-vermilion-500/60 hover:bg-vermilion-900/30 transition-colors group p-2 -ml-2"
                 title="点击查看详情"
@@ -593,7 +612,7 @@ function EraDetailInner({ eraId }: Props) {
       {era.legacy && (
         <div className="mt-4 p-3 rounded-lg bg-bronze-900/20 border border-bronze-700/40">
           <div className="text-xs text-vermilion-300 uppercase tracking-wider mb-1.5">🎯 历史意义 / 对后世影响</div>
-          <div className="text-xs text-bone leading-relaxed" dangerouslySetInnerHTML={{ __html: renderMarkdownBold(era.legacy) }} />
+          <div className="text-xs text-bone leading-relaxed">{renderInline(era.legacy)}</div>
         </div>
       )}
 
@@ -618,12 +637,15 @@ function EraDetailInner({ eraId }: Props) {
       )}
     </div>
 
-    {/* 关键大事详情弹窗 */}
+    {/* 关键大事详情弹窗（共用组件） */}
     {selectedQuickEvent && era && (
       <QuickEventDetail
         event={selectedQuickEvent}
+        eraId={era.id}
         eraName={era.name}
         eraColor={era.color}
+        eraRegion={era.region}
+        eraCapital={era.capital}
         onClose={() => setSelectedQuickEvent(null)}
       />
     )}
@@ -631,257 +653,3 @@ function EraDetailInner({ eraId }: Props) {
   )
 }
 
-// 推断事件类型（基于标题关键词）
-function inferEventType(title: string): string {
-  if (/(建立|建国|创建|立国|开国)/.test(title)) return '建国'
-  if (/(战争|战役|征服|入侵|起义|兵变|平定|伐|攻陷|击败|大捷)/.test(title)) return '战争'
-  if (/(即位|继位|登基|加冕|称帝|称王)/.test(title)) return '即位'
-  if (/(改革|变法|维新|改制)/.test(title)) return '改革'
-  if (/(鼎盛|繁荣|黄金时代|盛世|崛起)/.test(title)) return '鼎盛'
-  if (/(衰|亡|灭|覆灭|终结|陷落|灭亡)/.test(title)) return '衰亡'
-  if (/(迁|迁都|迁都|移民)/.test(title)) return '迁都'
-  if (/(建|修|筑|造|成)/.test(title)) return '建设'
-  return '关键事件'
-}
-
-/** 把 **加粗** 转成 <strong>，段落用 <p> 分隔（保持其他文本安全） */
-function renderMarkdownBold(text: string): string {
-  const escaped = text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/\*\*(.+?)\*\*/g, '<strong class="text-vermilion-300">$1</strong>')
-  return escaped
-    .split(/\n+|(?<=[。！？!?])\s+/)
-    .filter(p => p.trim())
-    .map(p => `<p class="leading-relaxed">${p.trim()}</p>`)
-    .join('')
-}
-
-// ============= 关键大事详情弹窗 =============
-function QuickEventDetail({ event, eraName, eraColor, onClose }: {
-  event: { year: number; title: string; desc?: string; longDesc?: string; facts?: any[]; sections?: any[]; timeline?: any[]; images?: any[]; related?: any[]; source?: string; category?: string; importance?: number }
-  eraName: string
-  eraColor: string
-  onClose: () => void
-}) {
-  const aiSetContext = useAIStore(s => s.setContext)
-  const aiSetPersona = useAIStore(s => s.setPersonaPrompt)
-  const aiNewThread = useAIStore(s => s.newThread)
-  const aiOpenPanel = useAIStore(s => s.openPanel)
-
-  const yearLabel = event.year < 0 ? `公元前 ${-event.year} 年` : `${event.year} 年`
-  const eventType = inferEventType(event.title)
-  const imgKw = `${event.title} ${eraName} historical`
-  const eventImg = bingImage(imgKw, 800, 450)
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
-
-  const handleAskAI = () => {
-    const persona = `你是历史学家，专精 ${eraName}（公元前/公元 1 年到现在）时期的历史。
-用户询问的关键事件是「${event.title}」（${yearLabel}）：${event.desc || ''}
-
-请详细解释这个事件：
-1. 事件背景（为什么会发生）
-2. 详细经过（谁参与/在哪里/发生了什么）
-3. 短期影响（直接后果）
-4. 长期影响（对后世/中国/世界）
-5. 关键人物（参与者）
-6. 历史评价/争议
-
-用通俗准确的语言回答，2-4 段话。`
-    aiSetContext(null, null, null)
-    aiSetPersona(persona)
-    aiNewThread(`关于 ${event.title}`)
-    aiOpenPanel()
-    onClose()
-  }
-
-return (
-    <BrushReveal direction="right" duration={650}>
-    <ModalShell
-      isOpen
-      onClose={onClose}
-      innerStyle={{ borderColor: eraColor + '60' }}
-    >
-      <div className="relative w-full bg-ink-900">
-        <FallbackImage
-          src={eventImg}
-          keyword={event.title}
-          color={eraColor}
-          aspectRatio="16/9"
-          alt={event.title}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-900/95 via-ink-900/30 to-transparent pointer-events-none z-10" />
-          <div className="absolute bottom-0 left-0 right-0 px-6 pt-8 pb-4 z-20">
-            <div className="text-xs text-vermilion-300 mb-1 tracking-wider uppercase">
-              {eraName} · {eventType} · {yearLabel}
-            </div>
-            <h2 className="text-2xl font-serif leading-snug" style={{ color: eraColor }}>
-              {event.title}
-            </h2>
-          </div>
-          <button
-            onClick={onClose}
-            className="absolute top-3 right-3 z-20 text-bone/80 hover:text-bone text-xl leading-none w-8 h-8 flex items-center justify-center rounded-lg bg-ink-900/60 hover:bg-ink-900/80 backdrop-blur"
-            title="关闭 (ESC)"
-            aria-label="关闭"
-          >×</button>
-        </div>
-
-        <div className="p-6 space-y-4">
-          {event.longDesc && (
-            <div>
-              <div className="text-xs text-ink-300 uppercase tracking-wider mb-2">📖 事件详情</div>
-              <div
-                className="text-sm text-bone leading-relaxed space-y-2"
-                dangerouslySetInnerHTML={{ __html: renderMarkdownBold(event.longDesc) }}
-              />
-            </div>
-          )}
-
-          {event.desc && (
-            <div className="p-3 rounded-lg bg-ink-700/30 border border-ink-500/40">
-              <div className="text-xs text-ink-300 uppercase tracking-wider mb-1">📋 一句话简介</div>
-              <div className="text-sm text-vermilion-300 font-serif italic">{event.desc}</div>
-            </div>
-          )}
-
-          {/* === 富内容：facts / sections / timeline / related / source === */}
-          {event.facts && event.facts.length > 0 && (
-            <div>
-              <div className="text-xs text-ink-300 uppercase tracking-wider mb-2">📊 关键事实</div>
-              <div className="grid grid-cols-2 gap-2">
-                {event.facts.map((f: any, i: number) => (
-                  <div key={i} className="p-3 rounded-lg bg-ink-700/30 border border-ink-500/40">
-                    <div className="text-[10px] text-ink-300 uppercase tracking-wider mb-1">{f.label}</div>
-                    <div className="text-sm text-bone" dangerouslySetInnerHTML={{ __html: renderMarkdownBold(f.value) }} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {event.sections && event.sections.length > 0 && (
-            <div className="space-y-3">
-              {event.sections.map((s: any, i: number) => {
-                if (s.type === 'paragraph') {
-                  return (
-                <div key={i}>
-                  {s.heading && <div className="text-xs text-ink-300 uppercase tracking-wider mb-1" dangerouslySetInnerHTML={{ __html: renderMarkdownBold('📝 ' + s.heading) }} />}
-                  <div className="text-sm text-bone leading-relaxed" dangerouslySetInnerHTML={{ __html: renderMarkdownBold(s.body || '') }} />
-                </div>
-              )
-            }
-            if (s.type === 'callout') {
-              return (
-                <div key={i} className="p-3 rounded-lg bg-emerald-900/20 border border-emerald-700/40">
-                  {s.heading && <div className="text-xs text-emerald-300 uppercase tracking-wider mb-1" dangerouslySetInnerHTML={{ __html: renderMarkdownBold('💡 ' + s.heading) }} />}
-                  <div className="text-sm text-bone leading-relaxed" dangerouslySetInnerHTML={{ __html: renderMarkdownBold(s.body || '') }} />
-                </div>
-              )
-            }
-            if (s.type === 'list') {
-              return (
-                <div key={i}>
-                  {s.heading && <div className="text-xs text-ink-300 uppercase tracking-wider mb-1" dangerouslySetInnerHTML={{ __html: renderMarkdownBold('📋 ' + s.heading) }} />}
-                  <ul className="text-sm text-bone leading-relaxed space-y-1 list-disc list-inside">
-                    {s.items?.map((it: string, j: number) => (
-                      <li key={j} dangerouslySetInnerHTML={{ __html: renderMarkdownBold(it) }} />
-                    ))}
-                  </ul>
-                </div>
-              )
-            }
-            if (s.type === 'quote') {
-              return (
-                <div key={i} className="p-3 rounded-lg bg-ink-700/30 border-l-4 border-vermilion-500/60">
-                  <div className="text-sm text-bone italic" dangerouslySetInnerHTML={{ __html: renderMarkdownBold(s.text || '') }} />
-                  {s.cite && <div className="text-xs text-ink-300 mt-1" dangerouslySetInnerHTML={{ __html: renderMarkdownBold('— ' + s.cite) }} />}
-                </div>
-              )
-            }
-                return null
-              })}
-            </div>
-          )}
-
-          {event.timeline && event.timeline.length > 0 && (
-            <div>
-              <div className="text-xs text-ink-300 uppercase tracking-wider mb-2">⏳ 时间线</div>
-              <div className="space-y-1.5">
-                {event.timeline.map((t: any, i: number) => (
-                  <div key={i} className="flex gap-3 items-start text-sm">
-                    <div className="font-mono text-xs text-vermilion-300 min-w-[80px] shrink-0">{t.year}{t.era && <span className="text-ink-400"> · {t.era}</span>}</div>
-                    <div className="text-bone" dangerouslySetInnerHTML={{ __html: renderMarkdownBold(t.event) }} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {event.related && event.related.length > 0 && (
-            <div>
-              <div className="text-xs text-ink-300 uppercase tracking-wider mb-2">🔗 关联条目</div>
-              <div className="flex flex-wrap gap-2">
-                {event.related.map((r: any, i: number) => (
-                  <span
-                    key={i}
-                    className="px-3 py-1.5 rounded-lg bg-ink-700/40 border border-ink-500/40 text-xs text-bone"
-                    title={r.reason}
-                  >
-                    → {r.title}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {event.source && (
-            <div className="text-xs text-ink-300 leading-relaxed border-t border-ink-700/40 pt-2">
-              📚 <span dangerouslySetInnerHTML={{ __html: renderMarkdownBold(event.source) }} />
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="p-3 rounded-lg bg-ink-700/30 border border-ink-500/40">
-              <div className="text-xs text-ink-300 uppercase tracking-wider mb-1">🏛️ 所属文明</div>
-              <div className="text-sm font-serif" style={{ color: eraColor }}>{eraName}</div>
-            </div>
-            <div className="p-3 rounded-lg bg-ink-700/30 border border-ink-500/40">
-              <div className="text-xs text-ink-300 uppercase tracking-wider mb-1">📅 时间</div>
-              <div className="text-sm text-vermilion-300 font-serif">{yearLabel}</div>
-            </div>
-            <div className="p-3 rounded-lg bg-ink-700/30 border border-ink-500/40">
-              <div className="text-xs text-ink-300 uppercase tracking-wider mb-1">📂 分类</div>
-              <div className="text-sm text-bone">{eventType}</div>
-            </div>
-            <div className="p-3 rounded-lg bg-ink-700/30 border border-ink-500/40">
-              <div className="text-xs text-ink-300 uppercase tracking-wider mb-1">⭐ 重要程度</div>
-              <div className="text-sm text-bone">
-                {event.importance === 3 ? '⭐⭐⭐ 关键' : event.importance === 2 ? '⭐⭐ 重要' : '⭐ 一般'}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="px-6 pb-6">
-          <button
-            onClick={handleAskAI}
-            className="w-full px-4 py-3 rounded-lg bg-purple-700/40 hover:bg-purple-600/60 border border-purple-500/50 text-purple-200 text-sm font-serif transition-colors flex items-center justify-center gap-2"
-          >
-            <span className="text-base">🤖</span>
-            <span>让 AI 详细讲解这个事件</span>
-          </button>
-          <div className="text-xs text-ink-300 text-center mt-2">
-            AI 将解释：背景 / 经过 / 影响 / 关键人物 / 历史评价
-          </div>
-        </div>
-    </ModalShell>
-    </BrushReveal>
-  )
-}

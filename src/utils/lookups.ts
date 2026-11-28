@@ -46,13 +46,30 @@ export function getTargetYear(kind: 'event' | 'era' | 'figure', id: string): num
 }
 
 /** 取目标配色：朝代 → era.color；事件 → CATEGORY_COLORS[category]；人物 → 紫色 */
-export function getTargetColor(kind: 'event' | 'era' | 'figure', id: string): string | undefined {
+export function getTargetColor(kind: import('@/types/flashcards').CardKind, id: string): string | undefined {
   if (kind === 'event') {
     const ev = getEventById(id)
     return ev ? CATEGORY_COLORS[ev.category] : undefined
   }
   if (kind === 'figure') return '#9b7eb6'  // 紫色：与"全人物"主题一致
-  return getEraById(id)?.color
+  if (kind === 'era') return getEraById(id)?.color
+  // 新增 10 种 kind：返回 kind 兜底配色
+  const FALLBACK: Record<string, string> = {
+    poem: '#7d9b76',     // 绿
+    myth: '#c97b63',     // 红土
+    thought: '#d4af37',  // 金
+    religion: '#a08060',  // 棕
+    technology: '#708090', // 灰蓝
+    war: '#8b2c2c',      // 暗红
+    culture: '#9b6a3f',  // 橙棕
+    art: '#b06b9c',      // 紫粉
+    worldHistory: '#5a7a8c', // 蓝灰
+    place: '#6b8e6b',    // 草绿
+    civilization: '#b08d3c', // 古铜
+    tradition: '#a07050',  // 紫棕（与中国传统紫砂色一致）
+    music: '#c97b9b',     // 玫红（音乐主题色）
+  }
+  return FALLBACK[kind]
 }
 
 /** 是否目标已被删除（笔记指向不存在的 era/event/figure） */

@@ -12,6 +12,7 @@ import TerritoryMapThumb from './TerritoryMapThumb'
 import MarkdownText from './MarkdownText'
 import MiniMap from '@/components/Figures/MiniMap'
 import { OverviewRichContent } from '@/components/ui/OverviewRichContent'
+import BulkGenerateButton from '@/components/Flashcards/BulkGenerateButton'
 import { TERRITORY_FILES } from '@/data/territory-files'
 import { ERA_CENTERS } from '@/data/era-centers'
 import { getProvincesForTerritory, type Province } from '@/data/china-provinces'
@@ -289,6 +290,11 @@ function TerritoryDetailModalInner({ territoryId, region, era: eraProp, geojson,
               </div>
               <div className="text-xs text-ink-300 italic pt-2 border-t border-ink-700">
                 💡 在主地图视图（顶栏"🗺️ 地图"）点击该朝代查看疆域渲染
+              </div>
+
+              {/* 🪄 间隔重复：为本疆域生成 Q→A 复习卡 */}
+              <div className="pt-2 border-t border-ink-700/40">
+                <BulkGenerateButton source={{ kind: 'place', id: territoryId }} variant="compact" />
               </div>
             </>
           )}

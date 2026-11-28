@@ -13,6 +13,7 @@
  * bgmMood 控制 audioEngine 的合成层听感。
  */
 import type { KeyFact, RichSection, TimelineEvent, RelatedItem } from '@/types'
+import { resolveAsset } from '@/utils/asset'
 
 // ============================================================
 // 类型定义
@@ -1386,7 +1387,7 @@ export const MUSIC_SUBCATEGORY_INTROS: MusicSubCategoryIntro[] = [
   },
 ]
 
-const DEFAULT_BGM = '/bgm/chinese-theme.mp3'
+const DEFAULT_BGM = resolveAsset('/bgm/chinese-theme.mp3')
 
 // ============================================================
 // 数据：MUSIC 条目（L3 网格 + L4 详情）

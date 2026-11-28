@@ -30,9 +30,13 @@ import type { Technology } from '@/data/allTechnology'
 import type { MusicItem } from '@/data/allMusic'
 
 // poems/myths/traditions 类型简化为宽松结构（实际字段多于此）
+// ⚠️ 字段名必须与真实数据一致：神话/传统用 `title`（不是 `name`），
+//    神话正文在 `summary`（不是 `description`）。
+//    曾因写成 `name`/`description` 导致 worker 启动即抛
+//    "Cannot read properties of undefined (reading 'toLowerCase')"，全局搜索完全失效。
 type Poem = { id: string; title: string; author?: string; dynasty?: string; content?: string }
-type Myth = { id: string; name: string; summary?: string; description?: string; era?: string }
-type Tradition = { id: string; name: string; summary?: string; category?: string }
+type Myth = { id: string; title: string; summary?: string; category?: string; eraRange?: string }
+type Tradition = { id: string; title: string; summary?: string; category?: string }
 
 const eras = erasData as Era[]
 const events = eventsData as HistoricalEvent[]
@@ -131,12 +135,12 @@ const NORM_POEMS = poems.map(p => ({
 }))
 const NORM_MYTHS = myths.map(m => ({
   m,
-  name: NORM(m.name),
-  summary: NORM(m.summary ?? m.description ?? ''),
+  title: NORM(m.title),
+  summary: NORM(m.summary ?? ''),
 }))
 const NORM_TRADITIONS = traditions.map(t => ({
   t,
-  name: NORM(t.name),
+  title: NORM(t.title),
   summary: NORM(t.summary ?? ''),
 }))
 
@@ -280,30 +284,30 @@ function search(query: string, limit: number): SearchResultItem[] {
   }
 
   // 9. 神话（type=allMythologies）
-  for (const { m, name, summary } of NORM_MYTHS) {
+  for (const { m, title, summary } of NORM_MYTHS) {
     if (results.length >= hardStop) break
     let matched: SearchResultItem['matchedField']
-    if (name.includes(q)) matched = 'name'
+    if (title.includes(q)) matched = 'name'
     else if (summary.includes(q)) matched = 'summary'
     if (matched) {
       results.push({
         sector: 'allMythologies', type: 'allMythologies', matchedField: matched,
-        id: m.id, title: m.name,
+        id: m.id, title: m.title,
         subtitle: summary.slice(0, 80),
       })
     }
   }
 
   // 10. 传统（type=allTraditions）
-  for (const { t, name, summary } of NORM_TRADITIONS) {
+  for (const { t, title, summary } of NORM_TRADITIONS) {
     if (results.length >= hardStop) break
     let matched: SearchResultItem['matchedField']
-    if (name.includes(q)) matched = 'name'
+    if (title.includes(q)) matched = 'name'
     else if (summary.includes(q)) matched = 'summary'
     if (matched) {
       results.push({
         sector: 'allTraditions', type: 'allTraditions', matchedField: matched,
-        id: t.id, title: t.name,
+        id: t.id, title: t.title,
         subtitle: `${t.category ?? ''} · ${summary.slice(0, 60)}`,
       })
     }

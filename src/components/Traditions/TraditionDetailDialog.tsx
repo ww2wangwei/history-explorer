@@ -19,6 +19,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import ModalShell from '@/components/ui/Modal'
 import { bingImage } from '@/utils/geoImage'
 import { renderInline } from '@/lib/inlineMd'
+import BulkGenerateButton from '@/components/Flashcards/BulkGenerateButton'
 import type {
   TraditionItem,
   TraditionCategory,
@@ -743,6 +744,8 @@ export default function TraditionDetailDialog({ tradition, onClose, onSelect, ne
               {fullscreen ? '⤡ 退出全屏' : '⤢ 全屏'}
             </button>
             {tradition.fullContent && <SpeakButton text={tradition.fullContent} cardColor={meta.color} />}
+            {/* 🪄 间隔重复：为本条传统生成 Q→A 复习卡（tradition kind） */}
+            <BulkGenerateButton source={{ kind: 'tradition', id: tradition.id }} variant="compact" />
             <button
               onClick={printPage}
               className="text-xs px-2.5 py-1.5 rounded-lg border bg-ink-700/60 hover:bg-ink-700 border-ink-600 text-parchment-50"

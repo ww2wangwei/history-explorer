@@ -98,3 +98,20 @@ STATE.md
 .hermes/scratch/tradition_patches/
 .hermes/scratch/build_*.py
 .hermes/scratch/*.txt
+
+# ===== Android 原生包 (Capacitor) =====
+# 构建产物
+android/app/build/
+android/build/
+android/.gradle/
+android/captures/
+android/app/release/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+android/capacitor-cordova-android-plugins/
+android/local.properties
+
+# 移动端验证截图
+screenshots/app/

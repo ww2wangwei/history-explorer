@@ -15,6 +15,7 @@ import { useAIStore } from '@/store/useAIStore'
 import OverviewLayout from '@/components/ui/OverviewLayout'
 import { audioEngine } from '@/utils/audioEngine'
 import { renderInline } from '@/lib/inlineMd'
+import BulkGenerateButton from '@/components/Flashcards/BulkGenerateButton'
 
 type Section = {
   id: string
@@ -320,6 +321,8 @@ export default function CivilizationsOverview({ isActive, onClose }: Props) {
           {/* 下一步操作 */}
           <div className="flex items-center justify-between pt-3 border-t border-ink-700">
             <div className="flex items-center gap-2">
+              {/* 🪄 间隔重复：为本节生成 Q→A 复习卡（civilization kind） */}
+              <BulkGenerateButton source={{ kind: 'civilization', id: active.id }} variant="compact" />
               {(() => {
                 const idx = sections.findIndex(s => s.id === active.id)
                 const prev = idx > 0 ? sections[idx - 1] : null

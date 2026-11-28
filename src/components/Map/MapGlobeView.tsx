@@ -24,6 +24,7 @@ import { useHistoryStore } from '@/store/useHistoryStore'
 import { useMapLayersStore } from '@/store/useMapLayersStore'
 import { useAIStore, MAX_TOKENS } from '@/store/useAIStore'
 import { bingImage, fallbackKeyword } from '@/utils/geoImage'
+import { resolveAsset } from '@/utils/asset'
 import { summarizeEra, summarizeEvent } from '@/utils/summarize'
 import { streamAI } from '@/utils/aiStream'
 import {
@@ -1110,8 +1111,8 @@ export default function MapGlobeView({ eras, events, onSelectEra }: Props) {
         height={size.h}
         backgroundColor="rgba(0,0,0,0)"
         // 地球纹理：默认2K（保证首屏快）；运行时探测8K并自动切换
-        globeImageUrl="/history/globe/earth-color-2k.jpg"
-        bumpImageUrl="/history/globe/earth-bump-2k.png"
+        globeImageUrl={resolveAsset('/globe/earth-color-2k.jpg')}
+        bumpImageUrl={resolveAsset('/globe/earth-bump-2k.png')}
         onGlobeReady={() => {
           const g = globeEl.current
           if (!g) return
@@ -1147,7 +1148,7 @@ export default function MapGlobeView({ eras, events, onSelectEra }: Props) {
           probe8k.onerror = (e) => {
             console.warn('[globe] 8K color texture NOT FOUND at /history/globe/earth-color-8k.jpg, falling back to 2K', e)
           }
-          probe8k.src = '/history/globe/earth-color-8k.jpg'
+          probe8k.src = resolveAsset('/globe/earth-color-8k.jpg')
 
           const probe8kBump = new Image()
           probe8kBump.onload = () => {
@@ -1163,7 +1164,7 @@ export default function MapGlobeView({ eras, events, onSelectEra }: Props) {
           probe8kBump.onerror = (e) => {
             console.info('[globe] 8K bump not available (ok), keeping 2K bump')
           }
-          probe8kBump.src = '/history/globe/earth-bump-8k.png'
+          probe8kBump.src = resolveAsset('/globe/earth-bump-8k.png')
 
           // 找到地球仪网格（通常是场景中的第一个 Mesh 或名为 'globe' 的对象）
           const globeMesh = scene.getObjectByName('globe') || scene.children.find((obj: any) => obj.isMesh && obj.geometry?.type === 'SphereGeometry')

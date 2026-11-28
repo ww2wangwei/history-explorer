@@ -77,14 +77,16 @@ export function isDue(card: Card, now: number = Date.now()): boolean {
 }
 
 /** 创建一张新卡片（默认 0 间隔，立即到期可学） */
-export function createCard(target: { kind: 'era' | 'event' | 'figure'; id: string }, now: number = Date.now()): Card {
+export function createCard(source: { kind: import('@/types/flashcards').CardKind; id: string }, now: number = Date.now()): Card {
   const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto
     ? crypto.randomUUID()
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
   return {
     id,
-    target,
+    source,
+    front: '',
+    back: '',
     createdAt: now,
     nextReviewAt: now,
     interval: 0,

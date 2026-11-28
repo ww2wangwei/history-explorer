@@ -18,6 +18,7 @@ import OverviewLayout from '@/components/ui/OverviewLayout'
 import { audioEngine } from '@/utils/audioEngine'
 import { bingImage } from '@/utils/geoImage'
 import { renderInline } from '@/lib/inlineMd'
+import BulkGenerateButton from '@/components/Flashcards/BulkGenerateButton'
 
 type TimelineEvent = { year: number; event: string }
 
@@ -444,6 +445,8 @@ export default function ArtsOverview({ isActive, onClose }: Props) {
           {/* 上下节导航 */}
           <div className="flex items-center justify-between pt-3 border-t border-ink-700">
             <div className="flex items-center gap-2">
+              {/* 🪄 间隔重复：为本节生成 Q→A 复习卡（art kind） */}
+              <BulkGenerateButton source={{ kind: 'art', id: active.id }} variant="compact" />
               {(() => {
                 const prev = activeIdx > 0 ? lessons[activeIdx - 1] : null
                 const next = activeIdx < lessons.length - 1 ? lessons[activeIdx + 1] : null

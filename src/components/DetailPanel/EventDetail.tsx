@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useHistoryStore } from '@/store/useHistoryStore'
 import { useCardsStore } from '@/store/useCardsStore'
+import { generateCards } from '@/utils/cardGenerator'
 import { useJumpToMap } from '@/hooks/useJumpToMap'
 import { formatYear } from '@/utils/time'
 import { bingImage, fallbackKeyword, cultureSearchKeywords } from '@/utils/geoImage'
@@ -24,14 +25,12 @@ export default function EventDetail({ eventId }: Props) {
   const setYear = useHistoryStore(s => s.setYear)
   const jumpToMap = useJumpToMap()
   const addCard = useCardsStore(s => s.addCard)
-  const event = events.find(e => e.id === eventId)
-  const existingCardId = useCardsStore(s => {
-    for (const id in s.cards) {
-      const c = s.cards[id]
-      if (c.target.kind === 'event' && c.target.id === eventId) return id
-    }
-    return null
+  const addCards = useCardsStore(s => s.addCards)
+  const removeCardsBySource = useCardsStore(s => s.removeCardsBySource)
+  const existingCardCount = useCardsStore(s => {
+    return Object.values(s.cards).filter(c => c.source.kind === 'event' && c.source.id === eventId).length
   })
+  const event = events.find(e => e.id === eventId)
   if (!event) return null
 
   // 关联朝代
@@ -155,21 +154,53 @@ export default function EventDetail({ eventId }: Props) {
             🗺️ 聚焦地图
           </button>
         )}
-        {existingCardId ? (
-          <button
-            className="flex-1 px-3 py-2 rounded-lg bg-emerald-900/30 border border-emerald-700/50 text-emerald-400 text-sm cursor-not-allowed"
-            disabled
-            title="已在复习列表中"
-          >
-            ✓ 已加入复习
-          </button>
+        {existingCardCount > 0 ? (
+          <div className="flex-1 flex gap-1.5">
+            <button
+              className="flex-1 px-3 py-2 rounded-lg bg-emerald-900/30 border border-emerald-700/50 text-emerald-300 text-xs"
+              title={`已为该事件生成 ${existingCardCount} 张卡片 · 可追加更多`}
+            >
+              ✓ {existingCardCount} 张复习卡
+            </button>
+            <button
+              className="px-2.5 py-2 rounded-lg bg-violet-700/40 hover:bg-violet-700/60 border border-violet-600/60 text-violet-100 text-xs transition-colors"
+              onClick={() => {
+                const generated = generateCards({ kind: 'event', id: eventId })
+                if (generated.length > 0) {
+                  addCards(generated)
+                  alert(`追加 ${generated.length} 张卡片`)
+                }
+              }}
+              title="追加更多 Q→A 卡片"
+            >
+              🪄 +++
+            </button>
+            <button
+              className="px-2 py-2 rounded-lg bg-ink-700/60 hover:bg-red-900/40 border border-ink-500/50 hover:border-red-700/60 text-ink-300 hover:text-red-300 text-xs transition-colors"
+              onClick={() => {
+                if (confirm(`确定删除该事件已生成的 ${existingCardCount} 张卡片？`)) {
+                  removeCardsBySource('event', eventId)
+                }
+              }}
+              title="清空该事件所有复习卡"
+            >
+              🗑
+            </button>
+          </div>
         ) : (
           <button
-            className="flex-1 px-3 py-2 rounded-lg bg-ink-700/60 hover:bg-ink-600 border border-ink-400 text-vermilion-300 text-sm transition-colors"
-            onClick={() => addCard({ kind: 'event', id: eventId })}
-            title="加入间隔重复复习"
+            className="flex-1 px-3 py-2 rounded-lg bg-violet-700/40 hover:bg-violet-700/60 border border-violet-600/60 text-violet-100 text-sm transition-colors"
+            onClick={() => {
+              const generated = generateCards({ kind: 'event', id: eventId })
+              if (generated.length === 0) {
+                addCard({ source: { kind: 'event', id: eventId }, front: event.title, back: event.description || '' })
+              } else {
+                addCards(generated)
+              }
+            }}
+            title="自动生成多张 Q→A 复习卡"
           >
-            🎴 加入复习
+            🪄 一键生成复习卡
           </button>
         )}
       </div>
